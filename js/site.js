@@ -57,7 +57,7 @@ function renderChrome() {
           <a href="deals.html">Deals and bundles</a>
           <a href="support.html">Support</a>
         </div>
-        <p class="fine">Student project for IT 248 at Central Washington University. ZenChronos is a fictional company from the class data set; nothing here is for sale. Hero image and watch photos generated with ChatGPT; other watch pictures drawn in code.</p>
+        <p class="fine">Student project for IT 248 at Central Washington University. ZenChronos is a fictional company from the class data set; nothing here is for sale. Hero image and watch photos generated with ChatGPT.</p>
       </div>`;
   }
   updateCartCount();
@@ -178,9 +178,8 @@ function watchSVG(watch, { time = "10:08", bleed = false } = {}) {
 }
 /* A watch's picture: the real photo at images/watches/<id>.jpg if there is one,
    otherwise the drawing. If the photo file is missing, onerror swaps the
-   drawing in. Base models always use the drawing (no photos for them). */
+   drawing in. */
 function watchPic(w) {
-  if (w.base) return watchSVG(w);
   return `<img class="watch-photo" src="images/watches/${w.id}.jpg" alt="Photo of the ZenChronos ${w.name}"
     onerror="this.outerHTML = watchSVG(findWatch('${w.id}'))">`;
 }
