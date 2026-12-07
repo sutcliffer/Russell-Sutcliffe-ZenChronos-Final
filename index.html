@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZenChronos | Smartwatches for Every Kind of Day</title>
+  <meta name="description" content="ZenChronos smartwatches: Element, Pulse and Infinity. Take the quiz to find the watch and plan that fit you.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="home">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- Nav bar: filled in by js/site.js so every page shares the same one -->
+  <header id="site-header"></header>
+
+  <!-- WIREFRAME: promotional text bar under the nav -->
+  <div class="promo">
+    Meet the all-new <strong>Infinity Luxe</strong>: sapphire, ceramic, and 20 days of battery.
+    <a href="products.html#infinity-luxe">See it&nbsp;→</a>
+  </div>
+
+  <main id="main">
+    <!-- WIREFRAME: hero image, with the quiz box inside the bottom of the hero -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">Infinity Luxe · New</p>
+          <h1>Limitless potential.<br>Limitless style.</h1>
+          <p class="lede">Ceramic case, sapphire glass, an AI assistant, and your whole smart home a tap away. Made for the people who want the best on their wrist.</p>
+          <p class="actions">
+            <a class="btn" href="products.html#infinity-luxe">Shop Infinity Luxe</a>
+            <a class="btn ghost" style="color:#fff;border-color:#ffffff66" href="compare.html">Compare watches</a>
+          </p>
+        </div>
+        <!-- The hero "image" is drawn by watchSVG() in site.js -->
+        <div class="hero-watch" id="hero-watch"></div>
+      </div>
+
+      <div class="hero-quiz">
+        <div>
+          <h2>Find the watch that works for you and your wallet</h2>
+          <p>Six watches and six plans is a lot. Answer 5 quick questions and we'll tell you exactly what to get.</p>
+        </div>
+        <a class="btn" href="quiz.html">Take the quiz&nbsp;→</a>
+      </div>
+    </section>
+
+    <!-- WIREFRAME: Fitness / Everyday / Smart Home row -->
+    <nav class="tiles three" aria-label="Shop by category" id="category-tiles"></nav>
+
+    <!-- WIREFRAME: Find the plan / Find deals row -->
+    <nav class="tiles two" aria-label="Plans and deals">
+      <a class="tile" href="subscriptions.html">
+        <div>
+          <h3>Find the plan that works with your watch</h3>
+          <p>Pick your watch and see only the plans it supports.</p>
+        </div>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="tile" href="deals.html">
+        <div>
+          <h3>Find deals and bundles</h3>
+          <p>Save up to 30% on accessories when you buy a watch.</p>
+        </div>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+    </nav>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/site.js"></script>
+  <script>
+    // Draw the big hero watch (Infinity Luxe)
+    document.getElementById("hero-watch").innerHTML = watchSVG(findWatch("infinity-luxe"));
+
+    // Build the 3 category tiles from CATEGORIES in data.js,
+    // each one showing a small picture of a watch from that line.
+    const pics = { fitness: "pulse-adventure", everyday: "element-classic", smarthome: "infinity-stealth" };
+    document.getElementById("category-tiles").innerHTML = Object.entries(CATEGORIES).map(([key, c]) => `
+      <a class="tile" href="products.html#${key}">
+        <div class="mini">${watchSVG(findWatch(pics[key]))}</div>
+        <div>
+          <h3>${c.label}</h3>
+          <p>${c.blurb}</p>
+        </div>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>`).join("");
+  </script>
+</body>
+</html>

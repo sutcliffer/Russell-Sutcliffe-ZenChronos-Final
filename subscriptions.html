@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Subscription Plans | ZenChronos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="subscriptions">
+  <a class="skip" href="#main">Skip to content</a>
+  <header id="site-header"></header>
+
+  <main id="main" class="wrap">
+    <div class="page-head">
+      <p class="eyebrow">Subscriptions</p>
+      <h1>Find the plan that works with your watch</h1>
+      <p class="lede">Not every plan works with every watch. Pick yours and we'll only show the ones that fit.</p>
+    </div>
+
+    <!-- Compatibility checker: choosing a watch dims the plans that don't work with it -->
+    <div class="plan-filter">
+      <label for="watch-filter"><b>My watch is the</b></label>
+      <select id="watch-filter">
+        <option value="">Show all plans</option>
+      </select>
+      <span id="filter-msg" class="muted" aria-live="polite"></span>
+    </div>
+
+    <div class="grid cols-3" id="plans"></div>
+
+    <section class="section">
+      <h2>Which plans work with which watches</h2>
+      <p class="muted">The full picture in one table.</p>
+      <div class="matrix-wrap">
+        <table class="matrix" id="matrix"></table>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/site.js"></script>
+  <script>
+    const filter = document.getElementById("watch-filter");
+    filter.innerHTML += WATCHES.map(w => `<option value="${w.id}">${w.name}</option>`).join("");
+    // subscriptions.html?watch=pulse-active pre-selects a watch (used by product and compare pages)
+    filter.value = new URLSearchParams(location.search).get("watch") || "";
+
+    function drawPlans() {
+      const id = filter.value;
+      const fits = id ? plansFor(id) : PLANS;
+      document.getElementById("filter-msg").textContent = id
+        ? (fits.length ? `${fits.length} plan${fits.length > 1 ? "s" : ""} work with the ${findWatch(id).name}.` : `No plans support the ${findWatch(id).name} yet.`)
+        : "";
+
+      document.getElementById("plans").innerHTML = PLANS.map(p => {
+        const ok = fits.includes(p);
+        const cls = id ? (ok ? " match" : " dim") : "";
+        return `
+        <article class="card plan${cls}">
+          <h3>${p.name}</h3>
+          <p class="cost">${p.priceLabel}</p>
+          <ul>${p.features.map(f => `<li>${f}</li>`).join("")}</ul>
+          <p style="font-size:.82rem;margin-bottom:6px" class="muted">Works with:</p>
+          <div class="chips">${p.watches.map(w => `<span class="chip">${findWatch(w).name}</span>`).join("")}</div>
+          ${p.price === null
+            ? `<a class="btn small ghost" href="support.html#contact">Contact sales</a>`
+            : `<button class="btn small" data-plan="${p.id}" ${id && !ok ? "disabled" : ""}>Add plan</button>`}
+        </article>`;
+      }).join("");
+    }
+
+    // The yes/no table: one row per plan, one column per watch
+    document.getElementById("matrix").innerHTML = `
+      <caption class="sr-only">Plan and watch compatibility</caption>
+      <thead><tr><th scope="col">Plan</th>${WATCHES.map(w => `<th scope="col">${w.name}</th>`).join("")}</tr></thead>
+      <tbody>${PLANS.map(p => `
+        <tr><th scope="row">${p.name} <span class="muted" style="font-weight:400">${p.priceLabel}</span></th>
+        ${WATCHES.map(w => p.watches.includes(w.id)
+          ? `<td class="yes">✓<span class="sr-only"> works</span></td>`
+          : `<td class="no">—<span class="sr-only"> does not work</span></td>`).join("")}</tr>`).join("")}
+      </tbody>`;
+
+    filter.addEventListener("change", () => {
+      history.replaceState(null, "", filter.value ? "?watch=" + filter.value : location.pathname);
+      drawPlans();
+    });
+    document.getElementById("plans").addEventListener("click", e => {
+      const id = e.target.dataset.plan;
+      if (!id) return;
+      addToCart({ id, kind: "plan" });
+      toast(`${PLANS.find(p => p.id === id).name} plan added <a href="cart.html">View cart</a>`);
+    });
+    drawPlans();
+  </script>
+</body>
+</html>

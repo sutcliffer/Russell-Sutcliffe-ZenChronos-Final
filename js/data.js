@@ -1,0 +1,181 @@
+/* ==========================================================================
+   ZenChronos product data
+   --------------------------------------------------------------------------
+   Every page reads from this ONE file, so a price or spec only ever has to
+   be changed in one place. All of it comes from the ZenChronos data set
+   (Product Information, Subscription Plans, Accessories, Product Reviews).
+
+   Data clean-up notes (from my Missing Inventory Analysis):
+   - The plans document lists models that don't exist ("Element Luxe",
+     "Pulse Stealth"). Those were dropped; only the 6 real variants are used.
+   - No plan lists the Element Sport, so it shows "no plans yet".
+   - Water resistance isn't listed for the Infinity line, so it says so.
+   ========================================================================== */
+
+const WATCHES = [
+  {
+    id: "element-classic",
+    model: "Element", name: "Element Classic",
+    category: "everyday", focus: "Everyday Usage",
+    tagline: "Elegance Meets Everyday Efficiency",
+    price: 249.99,
+    caseMaterial: "Stainless steel case",
+    strap: "Leather strap",
+    strapColors: ["Black", "Brown", "Navy"],
+    battery: "10 days", batteryDays: 10,
+    display: '1.3" AMOLED',
+    water: "50 m",
+    connectivity: "GPS + NFC payments",
+    features: ["Heart rate and sleep monitoring", "GPS + NFC payment integration", "Syncs with iOS and Android"],
+    review: { rating: 5, title: "A smartwatch that actually looks like a watch!", text: "I love the stainless steel case and leather strap. It looks professional and doesn't scream 'tech gadget.'" },
+    rating: 4.0,
+    // Colors used to draw this watch's picture (see watchSVG in site.js)
+    look: { shape: "round", caseColor: "#c9ccd1", strapColor: "#6b4a33", accent: "#d9b26a" }
+  },
+  {
+    id: "element-sport",
+    model: "Element", name: "Element Sport",
+    category: "everyday", focus: "Everyday Usage",
+    tagline: "Elegance Meets Everyday Efficiency",
+    price: 229.99,
+    caseMaterial: "Lightweight aluminum case",
+    strap: "Silicone strap",
+    strapColors: ["Charcoal", "White", "Red"],
+    battery: "10 days", batteryDays: 10,
+    display: '1.3" AMOLED',
+    water: "50 m",
+    connectivity: "GPS + NFC payments",
+    features: ["Heart rate and sleep monitoring", "GPS + NFC payment integration", "Syncs with iOS and Android"],
+    review: { rating: 5, title: "A solid watch with a reasonable price tag.", text: "For the price, this watch is a steal! It tracks my daily steps and the GPS works well when I'm running." },
+    rating: 4.0,
+    look: { shape: "round", caseColor: "#b7bcc2", strapColor: "#b8473d", accent: "#ff8a6b" }
+  },
+  {
+    id: "pulse-active",
+    model: "Pulse", name: "Pulse Active",
+    category: "fitness", focus: "Fitness",
+    tagline: "Driven by Data, Designed for Performance",
+    price: 329.99,
+    caseMaterial: "Lightweight carbon fiber case",
+    strap: "Rubberized strap",
+    strapColors: ["Black", "Blue", "Lime"],
+    battery: "14 days (quick charge)", batteryDays: 14,
+    display: '1.4" rugged AMOLED',
+    water: "100 m",
+    connectivity: "Bluetooth 5.0 + Wi-Fi",
+    features: ["ECG and VO2 Max", "Built-in workout modes and coaching", "Bluetooth 5.0 + Wi-Fi"],
+    review: { rating: 5, title: "A beast of a fitness watch!", text: "I've used it for everything from running to weightlifting, and it tracks everything perfectly." },
+    rating: 4.0,
+    look: { shape: "rugged", caseColor: "#2b2d30", strapColor: "#8fbf3a", accent: "#b6e35a" }
+  },
+  {
+    id: "pulse-adventure",
+    model: "Pulse", name: "Pulse Adventure",
+    category: "fitness", focus: "Fitness",
+    tagline: "Driven by Data, Designed for Performance",
+    price: 349.99,
+    caseMaterial: "Reinforced titanium case",
+    strap: "Nylon strap",
+    strapColors: ["Desert Tan", "Forest Green", "Slate"],
+    battery: "14 days (quick charge)", batteryDays: 14,
+    display: '1.4" rugged AMOLED',
+    water: "100 m",
+    connectivity: "Bluetooth 5.0 + Wi-Fi",
+    features: ["ECG and VO2 Max", "Built-in workout modes and coaching", "Bluetooth 5.0 + Wi-Fi"],
+    review: { rating: 5, title: "Survived my toughest hikes!", text: "I took this watch on a week-long hiking trip and it held up perfectly. The rugged design is no joke." },
+    rating: 4.0,
+    look: { shape: "rugged", caseColor: "#8d9096", strapColor: "#b9a07a", accent: "#f0a04b" }
+  },
+  {
+    id: "infinity-luxe",
+    model: "Infinity", name: "Infinity Luxe",
+    category: "smarthome", focus: "Smart Home",
+    tagline: "Limitless Potential, Limitless Style",
+    price: 499.99,
+    caseMaterial: "Ceramic case, sapphire glass",
+    strap: "Metal link bracelet",
+    strapColors: ["Silver", "Gold", "Rose Gold"],
+    battery: "20 days (wireless charging)", batteryDays: 20,
+    display: '1.5" bezel-less OLED, always-on',
+    water: "Not listed",
+    connectivity: "Cellular 4G LTE",
+    features: ["AI-driven personal assistant", "Built-in smart home control hub", "Calls without your phone"],
+    review: { rating: 5, title: "The ultimate luxury smartwatch!", text: "The sapphire glass and ceramic finish scream luxury. And the features? Top of the line." },
+    rating: 4.3,
+    look: { shape: "square", caseColor: "#ece7dc", strapColor: "#c8a86a", accent: "#e7c98b" }
+  },
+  {
+    id: "infinity-stealth",
+    model: "Infinity", name: "Infinity Stealth",
+    category: "smarthome", focus: "Smart Home",
+    tagline: "Limitless Potential, Limitless Style",
+    price: 469.99,
+    caseMaterial: "Matte black titanium case",
+    strap: "Leather/silicone hybrid strap",
+    strapColors: ["Midnight Black", "Smoke Grey"],
+    battery: "20 days (wireless charging)", batteryDays: 20,
+    display: '1.5" bezel-less OLED, always-on',
+    water: "Not listed",
+    connectivity: "Cellular 4G LTE",
+    features: ["AI-driven personal assistant", "Built-in smart home control hub", "Calls without your phone"],
+    review: { rating: 5, title: "Sleek, powerful, and perfect for my tech-heavy life.", text: "I love the matte black design. It's understated but powerful, and it runs my smart home." },
+    rating: 4.0,
+    look: { shape: "square", caseColor: "#232427", strapColor: "#55575b", accent: "#7fd1c0" }
+  }
+];
+
+/* The three categories from the home page wireframe */
+const CATEGORIES = {
+  fitness:   { label: "Fitness Smart Watches",    line: "Pulse",    blurb: "Rugged, waterproof, and built around your training." },
+  everyday:  { label: "Everyday Smart Watches",   line: "Element",  blurb: "A classic watch first, with the smart stuff built in." },
+  smarthome: { label: "Smart Home Watches",       line: "Infinity", blurb: "Cellular, AI assistant, and your whole home on your wrist." }
+};
+
+/* Subscription plans. `watches` = which of the 6 real variants each works with. */
+const PLANS = [
+  {
+    id: "zenbasic", name: "ZenBasic", price: 4.99, priceLabel: "$4.99/mo",
+    watches: ["element-classic", "pulse-active", "pulse-adventure"],
+    features: ["Weekly health and fitness summaries", "Watch face marketplace", "ZenFit app sync (Pulse only)", "Standard email support", "10% off select accessories"]
+  },
+  {
+    id: "zenfitpro", name: "ZenFit Pro", price: 9.99, priceLabel: "$9.99/mo",
+    watches: ["pulse-active", "pulse-adventure"],
+    features: ["Advanced fitness analytics and workout suggestions", "Detailed sleep analysis", "Nutrition tracking via ZenFit", "ZenFit Smart Scale sync", "Priority support", "15% off accessories"]
+  },
+  {
+    id: "zenhome", name: "ZenHome", price: 12.99, priceLabel: "$12.99/mo",
+    watches: ["infinity-luxe", "infinity-stealth"],
+    features: ["Full smart home integration", "Alexa and Google Assistant", "Remote home monitoring and alerts", "Extended 3-year warranty", "Luxury watch faces", "20% off premium accessories"]
+  },
+  {
+    id: "zenelite", name: "ZenElite", price: 14.99, priceLabel: "$14.99/mo",
+    watches: ["pulse-adventure", "infinity-luxe", "infinity-stealth"],
+    features: ["Everything in ZenFit Pro and ZenHome", "Early access to new features", "Unlimited custom watch faces", "Real-time coaching (Pulse)", "30% off all accessories", "24/7 VIP live chat"]
+  },
+  {
+    id: "zenfamily", name: "Family", price: 19.99, priceLabel: "$19.99/mo (up to 4 users)",
+    watches: ["pulse-active", "pulse-adventure", "infinity-stealth"],
+    features: ["Benefits shared across 4 users", "Separate profiles in the ZenApp", "Family activity challenges (Pulse)", "Shared home automation (Infinity)", "25% off accessories"]
+  },
+  {
+    id: "zencorporate", name: "ZenCorporate", price: null, priceLabel: "Custom pricing",
+    watches: ["pulse-active", "pulse-adventure", "infinity-luxe", "infinity-stealth"],
+    features: ["10+ users", "Company-branded watch faces", "Employee wellness tracking (Pulse)", "Smart office integrations (Infinity)", "Aggregate-only HR dashboard", "Dedicated support team"]
+  }
+];
+
+/* Accessories, with the watches each one fits */
+const ACCESSORIES = [
+  { id: "zenpower", name: "ZenPower Wireless Charging Dock", price: 49.99, fits: "Element and Infinity", text: "Magnetic dock that fully charges your watch in 90 minutes." },
+  { id: "zenstrap", name: "ZenStrap Custom Bands", price: 29.99, priceLabel: "$29.99 to $79.99", fits: "All models (band type varies)", text: "Leather, silicone, nylon, or steel. Quick-release, 15+ colors." },
+  { id: "zenguard", name: "ZenGuard Screen Protector (2-pack)", price: 19.99, fits: "Pulse and Infinity", text: "0.3 mm, scratch- and smudge-resistant, bubble-free install." },
+  { id: "zenfit-scale", name: "ZenFit Smart Scale", price: 99.99, fits: "Pulse and Infinity", text: "Weight, BMI and muscle mass, synced straight to your watch." },
+  { id: "zensound", name: "ZenSound Bluetooth Earbuds", price: 79.99, fits: "Pulse Active and Infinity", text: "IPX5 sweat-proof, touch controls, 8 hours of playback." },
+  { id: "zenlink", name: "ZenLink Smart Home Hub", price: 129.99, fits: "Infinity only", text: "Lights, locks and thermostat, controlled from your wrist." }
+];
+
+/* Helpers other scripts use */
+const findWatch = id => WATCHES.find(w => w.id === id);
+const plansFor = watchId => PLANS.filter(p => p.watches.includes(watchId));
+const money = n => "$" + n.toFixed(2);

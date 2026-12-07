@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Watch Finder Quiz | ZenChronos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="quiz">
+  <a class="skip" href="#main">Skip to content</a>
+  <header id="site-header"></header>
+
+  <main id="main" class="wrap section">
+    <div class="quiz" id="quiz">
+      <p class="eyebrow">Watch finder</p>
+      <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+      <!-- Each question (and then the result) is drawn in here by the script below -->
+      <form id="stage" aria-live="polite"></form>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/site.js"></script>
+  <script>
+    /* ======================================================================
+       HOW THE QUIZ WORKS
+       Every answer gives points to the watches it fits. After the last
+       question, the watch with the most points wins (ties go to the
+       cheaper one). Then we suggest a plan that actually works with that
+       watch, so the customer can't end up with an incompatible plan.
+       ====================================================================== */
+    const QUESTIONS = [
+      {
+        id: "use", q: "What will you mostly use it for?",
+        options: [
+          { label: "Working out and staying active", sub: "Runs, lifting, hikes, swimming", pts: { "pulse-active": 3, "pulse-adventure": 3 }, why: "You want fitness tracking first" },
+          { label: "Everyday life and work", sub: "Notifications, payments, sleep, looking sharp", pts: { "element-classic": 3, "element-sport": 3 }, why: "You want an everyday watch" },
+          { label: "Running my smart home", sub: "Lights, locks, thermostat, voice assistant", pts: { "infinity-luxe": 3, "infinity-stealth": 3 }, why: "You want smart home control" },
+          { label: "A bit of everything", sub: "I want one watch that does it all", pts: { "pulse-adventure": 1, "infinity-stealth": 2, "element-sport": 1 }, why: "You want an all-rounder" }
+        ]
+      },
+      {
+        id: "budget", q: "What's your budget for the watch?",
+        options: [
+          { label: "Under $250", sub: "Keep it affordable", pts: { "element-sport": 4, "element-classic": 3, "pulse-active": -2, "pulse-adventure": -3, "infinity-luxe": -5, "infinity-stealth": -5 }, why: "It fits your budget" },
+          { label: "Up to $350", sub: "Willing to spend a bit more", pts: { "pulse-active": 2, "pulse-adventure": 2, "element-classic": 1, "element-sport": 1, "infinity-luxe": -3, "infinity-stealth": -3 }, why: "It fits your budget" },
+          { label: "Up to $500", sub: "I want the best", pts: { "infinity-luxe": 2, "infinity-stealth": 2, "pulse-adventure": 1 }, why: "You wanted the best we make" }
+        ]
+      },
+      {
+        id: "style", q: "Which style sounds most like you?",
+        options: [
+          { label: "Classic and professional", sub: "Steel and leather", pts: { "element-classic": 3, "infinity-luxe": 1 }, why: "It has the classic look you picked" },
+          { label: "Light and sporty", sub: "Aluminum or silicone, gym to office", pts: { "element-sport": 3, "pulse-active": 2 }, why: "It's light and sporty, like you wanted" },
+          { label: "Rugged and outdoorsy", sub: "Titanium, built to take a beating", pts: { "pulse-adventure": 3, "pulse-active": 1 }, why: "It's built tough for the outdoors" },
+          { label: "Luxury statement piece", sub: "Ceramic, sapphire, gold", pts: { "infinity-luxe": 3 }, why: "It's our most luxurious design" },
+          { label: "Low-key and all black", sub: "Understated, never flashy", pts: { "infinity-stealth": 3, "pulse-active": 1 }, why: "It has the understated look you wanted" }
+        ]
+      },
+      {
+        id: "calls", q: "Do you want to make calls without your phone nearby?",
+        options: [
+          { label: "Yes, I want it to work on its own", sub: "Built-in 4G LTE", pts: { "infinity-luxe": 3, "infinity-stealth": 3 }, why: "It makes calls on its own (4G LTE)" },
+          { label: "No, my phone is always with me", sub: "", pts: {} }
+        ]
+      },
+      {
+        id: "water", q: "How much will it be around water?",
+        options: [
+          { label: "Swimming or water sports", sub: "Needs to handle real depth", pts: { "pulse-active": 2, "pulse-adventure": 2, "infinity-luxe": -1, "infinity-stealth": -1 }, why: "It's waterproof to 100 m" },
+          { label: "Rain and hand-washing", sub: "Splash-proof is fine", pts: { "element-classic": 1, "element-sport": 1 } },
+          { label: "Barely", sub: "", pts: {} }
+        ]
+      }
+    ];
+
+    // Which plan to suggest, based on the first answer (only used if it fits the watch)
+    const PLAN_FOR_USE = ["zenfitpro", "zenbasic", "zenhome", "zenelite"];
+
+    const stage = document.getElementById("stage");
+    const bar = document.getElementById("bar");
+    const answers = []; // index of the option picked for each question
+    let step = 0;
+
+    function showQuestion() {
+      const Q = QUESTIONS[step];
+      bar.style.width = (step / QUESTIONS.length * 100) + "%";
+      stage.innerHTML = `
+        <div class="question">
+          <fieldset>
+            <legend>${Q.q}</legend>
+            <p class="muted">Question ${step + 1} of ${QUESTIONS.length}</p>
+            <div class="options">
+              ${Q.options.map((o, i) => `
+                <label class="option">
+                  <input type="radio" name="${Q.id}" value="${i}" ${answers[step] === i ? "checked" : ""} required>
+                  <span><b>${o.label}</b>${o.sub ? `<small>${o.sub}</small>` : ""}</span>
+                </label>`).join("")}
+            </div>
+          </fieldset>
+          <div class="quiz-nav">
+            <button type="button" class="btn ghost" id="back" ${step === 0 ? "hidden" : ""}>← Back</button>
+            <button type="submit" class="btn">${step === QUESTIONS.length - 1 ? "See my watch" : "Next →"}</button>
+          </div>
+        </div>`;
+      const back = document.getElementById("back");
+      back.onclick = () => { step--; showQuestion(); };
+      // After the first question, move keyboard/screen-reader focus to the new question
+      if (step > 0 || answers.length) {
+        stage.querySelector("legend").setAttribute("tabindex", "-1");
+        stage.querySelector("legend").focus();
+      }
+    }
+
+    // "Next" button. The form's `required` radios make the browser ask for an answer first.
+    stage.addEventListener("submit", e => {
+      e.preventDefault();
+      if (step === QUESTIONS.length) return buySetup();
+      const picked = stage.querySelector("input:checked");
+      answers[step] = Number(picked.value);
+      step++;
+      step < QUESTIONS.length ? showQuestion() : showResult();
+    });
+
+    function score() {
+      const totals = Object.fromEntries(WATCHES.map(w => [w.id, 0]));
+      const reasons = Object.fromEntries(WATCHES.map(w => [w.id, []]));
+      answers.forEach((a, qi) => {
+        const opt = QUESTIONS[qi].options[a];
+        for (const [id, p] of Object.entries(opt.pts)) {
+          totals[id] += p;
+          if (p > 0 && opt.why) reasons[id].push(opt.why);
+        }
+      });
+      // Sort: most points first; if tied, the cheaper watch first
+      const ranked = [...WATCHES].sort((a, b) => totals[b.id] - totals[a.id] || a.price - b.price);
+      return { ranked, reasons };
+    }
+
+    let winner;
+    function showResult() {
+      bar.style.width = "100%";
+      const { ranked, reasons } = score();
+      winner = ranked[0];
+      const runnerUp = ranked[1];
+      // Personal plans only: ZenCorporate has custom pricing and is for companies of 10+
+      const plans = plansFor(winner.id).filter(p => p.price !== null);
+      const suggested = plans.find(p => p.id === PLAN_FOR_USE[answers[0]]) || plans[0];
+
+      stage.innerHTML = `
+        <div class="result">
+          <div class="pic">${watchSVG(winner)}</div>
+          <div>
+            <p class="eyebrow">Your match</p>
+            <h1 style="font-size:2.4rem" tabindex="-1" id="result-title">ZenChronos ${winner.name}</h1>
+            <p class="price">${money(winner.price)} ${stars(winner.rating)}</p>
+            <p class="muted">${winner.tagline}.</p>
+            <ul class="why">${reasons[winner.id].map(r => `<li>${r}</li>`).join("") || "<li>Best overall fit for your answers</li>"}</ul>
+
+            <h3 style="margin-top:22px">Build your setup</h3>
+            <label class="inline">Strap color
+              <select id="color">${winner.strapColors.map(c => `<option>${c}</option>`).join("")}</select>
+            </label>
+            <div class="setup" role="radiogroup" aria-label="Choose a plan">
+              ${plans.map(p => `
+                <label><input type="radio" name="plan" value="${p.id}" ${p === suggested ? "checked" : ""}>
+                  <span><b>${p.name}</b> · ${p.priceLabel}${p === suggested ? ' <span class="chip">Suggested</span>' : ""}<br>
+                  <small class="muted">${p.features.slice(0, 2).join(" · ")}</small></span></label>`).join("")}
+              <label><input type="radio" name="plan" value="" ${plans.length ? "" : "checked"}>
+                <span><b>No plan</b>${plans.length ? "" : '<br><small class="muted">No subscription plans support this watch yet.</small>'}</span></label>
+            </div>
+
+            <div class="actions">
+              <button type="submit" class="btn">Buy this setup</button>
+              <a class="btn ghost" href="compare.html?w=${winner.id},${runnerUp.id}">Compare with ${runnerUp.name}</a>
+            </div>
+            <p style="margin-top:18px"><button type="button" class="btn ghost small" id="restart">Retake the quiz</button></p>
+          </div>
+        </div>`;
+      step = QUESTIONS.length; // so the form's submit now means "buy"
+      document.getElementById("restart").onclick = () => { answers.length = 0; step = 0; showQuestion(); };
+      document.getElementById("result-title").focus();
+    }
+
+    // "Buy this setup": the watch (with strap color) + the chosen plan go into the cart together
+    function buySetup() {
+      addToCart({ id: winner.id, kind: "watch", option: document.getElementById("color").value });
+      const plan = stage.querySelector('input[name="plan"]:checked').value;
+      if (plan) addToCart({ id: plan, kind: "plan" });
+      location.href = "cart.html";
+    }
+
+    showQuestion();
+  </script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deals and Bundles | ZenChronos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="deals">
+  <a class="skip" href="#main">Skip to content</a>
+  <header id="site-header"></header>
+
+  <main id="main" class="wrap">
+    <div class="page-head">
+      <p class="eyebrow">Deals</p>
+      <h1>Deals and bundles</h1>
+      <p class="lede">Save on watches, accessories and plans. Offers can't be combined unless noted.</p>
+    </div>
+    <div class="grid cols-2" id="deals"></div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/site.js"></script>
+  <script>
+    /* From "ZenChronos Promotional Bundles". start/end are month-day ("MM-DD"),
+       so each deal shows as "Active" or "Ended" based on today's date. */
+    const DEALS = [
+      { name: "Infinity Luxe Power Bundle", offer: "20% off the Infinity Luxe + ZenPower Wireless Charging Dock together", start: "01-01", end: "12-31", when: "Ongoing through December 31",
+        details: "Includes an exclusive luxury watch face collection for Infinity Luxe owners.", terms: "Infinity Luxe only. Not for Infinity Stealth or Pulse models.", link: "products.html#infinity-luxe" },
+      { name: "Holiday Smart Home Special", offer: "Free ZenHome Smart Plug with any Infinity Stealth", start: "12-01", end: "12-31", when: "December 1 to 31",
+        details: "Control lights and appliances from your wrist right out of the box.", terms: "Infinity Stealth only. Not for Pulse or Element models.", link: "products.html#infinity-stealth" },
+      { name: "Accessory Add-On Deal", offer: "Buy one watch, get 30% off any two accessories", start: "01-01", end: "12-31", when: "Ongoing",
+        details: "Mix and match bands, cases, and charging docks.", terms: "Can't be combined with other offers. Not valid on premium Infinity Luxe bands.", link: "products.html#accessories" },
+      { name: "Fall Fitness Frenzy Bundle", offer: "25% off the Pulse Adventure + ZenFit Smart Scale", start: "10-01", end: "10-31", when: "October 1 to 31",
+        details: "Comes with a 3-month free trial of ZenFit Pro.", terms: "Pulse Adventure only. Not valid with other discounts.", link: "products.html#pulse-adventure" },
+      { name: "Family Fitness Fun Pack", offer: "Buy two Pulse Active watches, get a third 50% off", start: "11-01", end: "12-01", when: "November 1 to December 1",
+        details: "Challenge each other with the family feature in the ZenApp.", terms: "Pulse Active only. Can't be combined with the Family Plan.", link: "products.html#pulse-active" }
+    ];
+
+    const today = new Date().toISOString().slice(5, 10); // "MM-DD"
+    const isActive = d => today >= d.start && today <= d.end;
+    // Active deals first
+    DEALS.sort((a, b) => isActive(b) - isActive(a));
+
+    document.getElementById("deals").innerHTML = DEALS.map(d => {
+      const on = isActive(d);
+      return `
+      <article class="card deal" ${on ? "" : 'style="opacity:.7"'}>
+        <span class="badge ${on ? "" : "ended"}">${on ? "Active" : "Ended"}</span>
+        <h3>${d.name}</h3>
+        <p><b>${d.offer}</b></p>
+        <p class="muted">${d.details}</p>
+        <p style="font-size:.88rem"><b>When:</b> ${d.when}</p>
+        ${on ? `<a class="btn small" href="${d.link}">Shop this deal</a>` : ""}
+        <p class="terms">${d.terms}</p>
+      </article>`;
+    }).join("");
+  </script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compare Watches | ZenChronos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="compare">
+  <a class="skip" href="#main">Skip to content</a>
+  <header id="site-header"></header>
+
+  <main id="main" class="wrap">
+    <!-- WIREFRAME: "Compare Watches" title + quiz button beside it -->
+    <div class="page-head">
+      <div class="row">
+        <div>
+          <h1>Compare Watches</h1>
+          <p class="muted">Select up to 3 watches to compare side by side.</p>
+        </div>
+        <a class="btn ghost" href="quiz.html">Not sure? Find the watch that works for you (quiz)&nbsp;→</a>
+      </div>
+    </div>
+
+    <!-- WIREFRAME: labels down the left, one column per watch.
+         A real <table> so screen readers can read each row's label with each value. -->
+    <table class="compare">
+      <caption class="sr-only">Side-by-side comparison of up to three ZenChronos watches</caption>
+      <thead>
+        <tr>
+          <th scope="row">Watches</th>
+          <td><label class="sr-only" for="pick-0">Watch 1</label><select id="pick-0"></select></td>
+          <td><label class="sr-only" for="pick-1">Watch 2</label><select id="pick-1"></select></td>
+          <td><label class="sr-only" for="pick-2">Watch 3</label><select id="pick-2"></select></td>
+        </tr>
+      </thead>
+      <tbody id="compare-body"></tbody>
+    </table>
+    <p class="muted" style="margin-top:18px;font-size:.88rem">Highlighted cells show the best value in that row. Prices are for the base strap; see the product page for colors.</p>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/site.js"></script>
+  <script>
+    /* Which watches start selected? A link like compare.html?w=pulse-active,element-sport
+       can pre-pick them (the quiz uses this). Otherwise we use one from each line,
+       in the same order as the wireframe: Smart Home, Fitness, Everyday. */
+    const fromUrl = (new URLSearchParams(location.search).get("w") || "").split(",").filter(findWatch);
+    const defaults = ["infinity-luxe", "pulse-adventure", "element-classic"];
+    let picks = [0, 1, 2].map(i => fromUrl.length ? (fromUrl[i] || "") : defaults[i]);
+
+    // Fill each dropdown with every watch, plus a "none" option
+    const selects = [0, 1, 2].map(i => document.getElementById("pick-" + i));
+    selects.forEach((sel, i) => {
+      sel.innerHTML = `<option value="">Select watch ${i + 1}</option>` +
+        WATCHES.map(w => `<option value="${w.id}">${w.name}</option>`).join("");
+      sel.value = picks[i];
+      sel.addEventListener("change", () => { picks[i] = sel.value; draw(); });
+    });
+
+    function draw() {
+      const ws = picks.map(id => findWatch(id)); // undefined if a slot is empty
+      // Keep the URL in sync so a comparison can be shared or bookmarked
+      history.replaceState(null, "", "?w=" + picks.filter(Boolean).join(","));
+
+      // Find the "best" value in a row (cheapest price, longest battery)
+      const chosen = ws.filter(Boolean);
+      const cheapest = Math.min(...chosen.map(w => w.price));
+      const longest = Math.max(...chosen.map(w => w.batteryDays));
+      const best = (w, isBest) => chosen.length > 1 && w && isBest ? ' class="best"' : "";
+
+      // Each row: [label, function that makes one cell's HTML]
+      const rows = [
+        ["", w => `<div class="pic">${watchSVG(w)}</div><a href="products.html#${w.id}">See more of this watch</a>`],
+        ["Price", w => `<span class="price">${money(w.price)}</span>`, w => w.price === cheapest, "Lowest price"],
+        ["Battery", w => w.battery, w => w.batteryDays === longest, "Longest battery"],
+        ["Materials", w => `${w.caseMaterial}<br><span class="muted">${w.strap}: ${w.strapColors.join(", ")}</span>`],
+        ["Water", w => w.water],
+        ["Works with", w => {
+          const p = plansFor(w.id);
+          return p.length
+            ? `<div class="chips" style="justify-content:center">${p.map(x => `<a class="chip" href="subscriptions.html?watch=${w.id}">${x.name}</a>`).join("")}</div>`
+            : `<span class="chip none">No plans support this watch yet</span>`;
+        }],
+        ["Focus", w => `<span class="focus-tag">${w.focus}</span>`],
+        ["", w => `<button class="btn small" data-add="${w.id}">Add to cart</button>`]
+      ];
+
+      document.getElementById("compare-body").innerHTML = rows.map(([label, cell, isBest, note]) => `
+        <tr>
+          ${label ? `<th scope="row">${label}</th>` : `<td></td>`}
+          ${ws.map(w => {
+            if (!w) return `<td class="empty">${label === "" && cell === rows[0][1] ? "Pick a watch above" : "—"}</td>`;
+            const win = isBest && isBest(w);
+            return `<td${best(w, win)}>${win && chosen.length > 1 ? `<span class="best-note">${note}</span>` : ""}${cell(w)}</td>`;
+          }).join("")}
+        </tr>`).join("");
+    }
+
+    // One click handler for every "Add to cart" button in the table
+    document.getElementById("compare-body").addEventListener("click", e => {
+      const id = e.target.dataset.add;
+      if (!id) return;
+      addToCart({ id, kind: "watch", option: findWatch(id).strapColors[0] });
+      toast(`${findWatch(id).name} added to cart <a href="cart.html">View cart</a>`);
+    });
+
+    draw();
+  </script>
+</body>
+</html>

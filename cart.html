@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Cart | ZenChronos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="cart">
+  <a class="skip" href="#main">Skip to content</a>
+  <header id="site-header"></header>
+
+  <main id="main" class="wrap">
+    <div class="page-head"><h1>Your cart</h1></div>
+    <div id="cart"></div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/site.js"></script>
+  <script>
+    // Look up the product behind a cart line, whatever kind it is
+    function info(item) {
+      if (item.kind === "watch") { const w = findWatch(item.id); return { name: "ZenChronos " + w.name, sub: item.option + " strap", price: w.price, thumb: watchSVG(w) }; }
+      if (item.kind === "plan") { const p = PLANS.find(x => x.id === item.id); return { name: p.name + " plan", sub: "Billed monthly, starts when your watch arrives", price: p.price, monthly: true, thumb: "∞" }; }
+      const a = ACCESSORIES.find(x => x.id === item.id);
+      return { name: a.name, sub: a.priceLabel ? "From " + money(a.price) : "Fits " + a.fits, price: a.price, thumb: "+" };
+    }
+
+    function draw() {
+      const cart = getCart();
+      const box = document.getElementById("cart");
+      if (!cart.length) {
+        box.innerHTML = `<div class="card"><p>Your cart is empty.</p>
+          <div class="actions"><a class="btn" href="quiz.html">Find your watch</a><a class="btn ghost" href="products.html">Browse products</a></div></div>`;
+        return;
+      }
+
+      // Warn if the plan in the cart doesn't work with a watch in the cart
+      const watchIds = cart.filter(c => c.kind === "watch").map(c => c.id);
+      const plan = cart.find(c => c.kind === "plan");
+      const badFit = plan && watchIds.length && !watchIds.some(id => plansFor(id).some(p => p.id === plan.id));
+
+      // Money: one-time items vs. the monthly plan
+      const items = cart.filter(c => c.kind !== "plan");
+      const subtotal = items.reduce((s, c) => s + info(c).price * c.qty, 0);
+      const shipping = subtotal === 0 || subtotal > 50 ? 0 : 5.99; // free over $50 (shipping policy)
+      const monthly = plan ? info(plan).price : 0;
+
+      box.innerHTML = `
+        <div class="cart-layout">
+          <div>
+            ${badFit ? `<p class="card" style="border-color:#b8473d;color:#8a2f27">Heads up: the ${info(plan).name} doesn't work with the watch in your cart. <a href="subscriptions.html?watch=${watchIds[0]}">See plans that do</a>.</p>` : ""}
+            ${cart.map((c, i) => {
+              const x = info(c);
+              return `
+              <div class="cart-item">
+                <div class="thumb" aria-hidden="true">${x.thumb}</div>
+                <div><b>${x.name}</b><br><span class="muted" style="font-size:.88rem">${x.sub}</span><br>
+                  <span>${money(x.price)}${x.monthly ? "/mo" : ""}</span></div>
+                <div class="actions">
+                  ${c.kind === "plan" ? "" : `
+                  <div class="qty">
+                    <button data-i="${i}" data-d="-1" aria-label="One fewer ${x.name}">−</button>
+                    <span aria-label="quantity">${c.qty}</span>
+                    <button data-i="${i}" data-d="1" aria-label="One more ${x.name}">+</button>
+                  </div>`}
+                  <button class="remove" data-i="${i}" data-d="0">Remove</button>
+                </div>
+              </div>`;
+            }).join("")}
+          </div>
+          <aside class="card" aria-label="Order summary">
+            <h3>Order summary</h3>
+            <div class="summary-row"><span>Subtotal</span><span>${money(subtotal)}</span></div>
+            <div class="summary-row"><span>Standard shipping</span><span>${shipping ? money(shipping) : "Free"}</span></div>
+            <div class="summary-row total"><span>Due today</span><span>${money(subtotal + shipping)}</span></div>
+            ${plan ? `<div class="summary-row muted"><span>Then monthly</span><span>${money(monthly)}/mo</span></div>` : ""}
+            <button class="btn" style="width:100%;justify-content:center;margin-top:14px" disabled>Checkout</button>
+            <p class="muted" style="font-size:.8rem;margin:10px 0 0">Checkout is turned off: this is a student demo store.</p>
+          </aside>
+        </div>`;
+    }
+
+    // Quantity buttons: d = +1, -1, or 0 for remove
+    document.getElementById("cart").addEventListener("click", e => {
+      const { i, d } = e.target.dataset;
+      if (i === undefined) return;
+      const cart = getCart();
+      const n = Number(d);
+      if (n === 0) cart.splice(i, 1);
+      else { cart[i].qty += n; if (cart[i].qty < 1) cart.splice(i, 1); }
+      saveCart(cart);
+      draw();
+    });
+
+    draw();
+  </script>
+</body>
+</html>

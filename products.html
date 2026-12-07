@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smartwatches and Accessories | ZenChronos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="products">
+  <a class="skip" href="#main">Skip to content</a>
+  <header id="site-header"></header>
+
+  <main id="main" class="wrap">
+    <div class="page-head">
+      <div class="row">
+        <div>
+          <p class="eyebrow">Shop</p>
+          <h1>Smartwatches</h1>
+          <p class="lede">Three lines, six watches. Pick by what you'll use it for.</p>
+        </div>
+        <div class="actions">
+          <a class="btn ghost" href="compare.html">Compare watches</a>
+          <a class="btn" href="quiz.html">Take the quiz</a>
+        </div>
+      </div>
+      <!-- Jump links to each category on this page -->
+      <nav class="chips" aria-label="Jump to category" style="margin-top:18px">
+        <a class="chip" href="#fitness">Fitness</a>
+        <a class="chip" href="#everyday">Everyday</a>
+        <a class="chip" href="#smarthome">Smart Home</a>
+        <a class="chip" href="#accessories">Accessories</a>
+      </nav>
+    </div>
+
+    <!-- The 3 category sections are built by the script below -->
+    <div id="categories"></div>
+
+    <section class="cat" id="accessories">
+      <div class="cat-head">
+        <div>
+          <h2>Accessories</h2>
+          <p class="muted">Buy any watch and get 30% off two accessories. <a href="deals.html">See deals</a></p>
+        </div>
+      </div>
+      <div class="grid cols-3" id="accessory-grid"></div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/site.js"></script>
+  <script>
+    // One section per category; inside it, one card per watch.
+    // Each card has id="<watch id>" so links like products.html#pulse-active jump right to it.
+    document.getElementById("categories").innerHTML = Object.entries(CATEGORIES).map(([key, c]) => `
+      <section class="cat" id="${key}">
+        <div class="cat-head">
+          <div>
+            <h2>${c.label}</h2>
+            <p class="muted">The ${c.line} line. ${c.blurb}</p>
+          </div>
+        </div>
+        <div class="grid cols-2">
+          ${WATCHES.filter(w => w.category === key).map(w => {
+            const plans = plansFor(w.id);
+            return `
+            <article class="card product" id="${w.id}">
+              <div class="pic">${watchSVG(w)}</div>
+              <div>
+                <h3>ZenChronos ${w.name}</h3>
+                <p class="price">${money(w.price)} ${stars(w.rating)}</p>
+                <ul class="specs">
+                  <li><b>Case:</b> ${w.caseMaterial}</li>
+                  <li><b>Strap:</b> ${w.strap}</li>
+                  <li><b>Display:</b> ${w.display}</li>
+                  <li><b>Battery:</b> ${w.battery}</li>
+                  <li><b>Water:</b> ${w.water}</li>
+                  ${w.features.map(f => `<li>${f}</li>`).join("")}
+                </ul>
+                <p class="muted" style="font-size:.82rem;margin:0">Works with:</p>
+                <div class="chips">${plans.length
+                  ? plans.map(p => `<a class="chip" href="subscriptions.html?watch=${w.id}">${p.name}</a>`).join("")
+                  : `<span class="chip none">No plans yet</span>`}</div>
+                <blockquote class="quote"><strong>"${w.review.title}"</strong>${w.review.text}</blockquote>
+                <div class="actions">
+                  <label class="inline"><span class="sr-only">Strap color for ${w.name}</span>
+                    <select data-color="${w.id}">${w.strapColors.map(col => `<option>${col}</option>`).join("")}</select>
+                  </label>
+                  <button class="btn small" data-add="${w.id}">Add to cart</button>
+                  <a href="compare.html?w=${w.id}">Compare</a>
+                </div>
+              </div>
+            </article>`;
+          }).join("")}
+        </div>
+      </section>`).join("");
+
+    document.getElementById("accessory-grid").innerHTML = ACCESSORIES.map(a => `
+      <article class="card">
+        <h3>${a.name}</h3>
+        <p class="price">${a.priceLabel || money(a.price)}</p>
+        <p class="muted" style="font-size:.92rem">${a.text}</p>
+        <p style="font-size:.85rem"><b>Fits:</b> ${a.fits}</p>
+        <button class="btn small" data-acc="${a.id}">Add to cart</button>
+      </article>`).join("");
+
+    // Add-to-cart for both watches and accessories
+    document.getElementById("main").addEventListener("click", e => {
+      const { add, acc } = e.target.dataset;
+      if (add) {
+        const color = document.querySelector(`[data-color="${add}"]`).value;
+        addToCart({ id: add, kind: "watch", option: color });
+        toast(`${findWatch(add).name} (${color}) added <a href="cart.html">View cart</a>`);
+      }
+      if (acc) {
+        addToCart({ id: acc, kind: "accessory" });
+        toast(`${ACCESSORIES.find(a => a.id === acc).name} added <a href="cart.html">View cart</a>`);
+      }
+    });
+
+    // The page was built after load, so jump to #anchor (e.g. #infinity-luxe) now that it exists
+    if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+  </script>
+</body>
+</html>
