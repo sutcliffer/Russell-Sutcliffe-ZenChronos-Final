@@ -371,3 +371,122 @@ details > div { padding: 0 20px 16px; color: var(--muted-dark); }
   .compare th, .compare td { padding: 12px 6px; font-size: .85rem; }
   .compare .pic { padding: 8px 12px; }
 }
+
+/* ==========================================================================
+   DARK THEME (used on every page via <body class="dark">)
+   --------------------------------------------------------------------------
+   Pure black page, pale yellow cards with black text, charcoal nav.
+   The rules above are the original light version; everything below
+   overrides them. Remove class="dark" from a page to see it light again.
+   ========================================================================== */
+/* pure black (#000) so it matches the photos' backgrounds exactly */
+body.dark { background: #000; color: var(--cream); }
+body.dark .page-head .muted,
+body.dark .lede,
+body.dark .cat-head .muted { color: var(--muted-dark); }
+body.dark .cat-head a { color: var(--yellow); }
+body.dark .cat { border-top-color: var(--yellow); }
+body.dark .page-head .btn { background: var(--yellow); border-color: var(--yellow); color: var(--black); }
+body.dark .page-head .btn.ghost { background: transparent; color: var(--yellow); }
+body.dark .page-head .chip { background: var(--yellow); color: var(--black); border-color: var(--yellow); }
+body.dark :focus-visible { outline-color: var(--yellow); }
+
+body.dark .card { background: var(--yellow); color: var(--black); border: none; }
+/* watch photos merge into the page: no border, no rounded top, same black */
+body.dark .product { background: transparent; border-radius: 0; overflow: visible; }
+body.dark .product .pic { background: #000 !important; border-radius: 0; }
+body.dark .product .body { background: var(--yellow); border-radius: var(--radius); }
+body.dark .card .muted,
+body.dark .highlights,
+body.dark .specs,
+body.dark .quote,
+body.dark .small-label { color: var(--muted-light); }
+body.dark .specs b,
+body.dark .quote strong { color: var(--black); }
+body.dark .quote { border-left-color: var(--black); }
+body.dark .highlights li::before { background: var(--black); }
+body.dark .stars { color: var(--black); }
+body.dark .stars span { color: var(--muted-light); }
+body.dark .tag { background: var(--black); color: var(--yellow); }
+body.dark .card .btn { background: var(--black); border-color: var(--black); color: var(--yellow); }
+body.dark .card .btn:hover { background: #2a2a2a; }
+body.dark .card .chip { background: var(--black); color: var(--yellow); border-color: var(--black); }
+body.dark .card a:not(.btn):not(.chip) { color: var(--black); }
+body.dark details.more { border-top-color: rgba(0,0,0,.2); }
+body.dark details.more summary,
+body.dark details.more summary::after { color: var(--black); }
+body.dark .card :focus-visible { outline-color: var(--black); }
+body.dark #site-footer { margin-top: 0; }
+/* nav a step lighter than the pure black page, so the edge reads as intentional */
+body.dark #site-header { background: #1c1c1c; }
+
+/* --- Dark theme: Compare page --- */
+body.dark .page-head .muted { color: var(--muted-dark); }
+body.dark .compare th, body.dark .compare td { border-bottom-color: #2a2a2a; }
+body.dark .compare thead th, body.dark .compare thead td { background: #000; box-shadow: 0 2px 0 var(--yellow); }
+body.dark .compare tr.section th { border-bottom-color: var(--yellow); color: var(--cream); }
+body.dark .compare .pic { background: #000 !important; }
+body.dark .compare a { color: var(--yellow); }
+body.dark .compare .yes { color: var(--yellow); }
+body.dark .compare .no { color: #4a4a4a; }
+body.dark .compare .stars { color: var(--yellow); }
+body.dark .compare .stars span { color: var(--muted-dark); }
+body.dark .focus-tag { border-color: var(--cream); }
+body.dark .compare .chip { background: transparent; border-color: var(--yellow); color: var(--yellow); }
+body.dark .compare .btn { background: var(--yellow); border-color: var(--yellow); color: var(--black); }
+/* best-value cells flip to yellow with black text */
+body.dark .compare td.best { background: var(--yellow); color: var(--black); }
+body.dark .compare td.best .best-note, body.dark .compare td.best .yes,
+body.dark .compare td.best .stars, body.dark .compare td.best .stars span { color: var(--black); }
+body.dark .compare .empty { color: var(--muted-dark); }
+body.dark .compare select, body.dark .plan-filter select { border-color: var(--yellow); }
+body.dark > main > p.muted { color: var(--muted-dark) !important; }
+
+/* --- Dark theme: Subscriptions page --- */
+body.dark .plan-filter { background: var(--yellow); color: var(--black); }
+body.dark .plan-filter .muted { color: var(--muted-light); }
+body.dark .plan-filter select { border-color: var(--black); }
+body.dark .plan .cost { color: var(--black); }
+body.dark .plan ul { color: var(--muted-light); }
+body.dark .plan.match { box-shadow: 0 0 0 3px var(--cream); }
+body.dark .plan.dim { opacity: .3; }
+body.dark .section h2 { color: var(--cream); }
+body.dark .matrix { background: #111; border: 1px solid #2a2a2a; }
+
+/* --- Dark theme: shared pieces --- */
+body.dark .muted, body.dark .lede { color: var(--muted-dark); }
+body.dark .btn { background: var(--yellow); border-color: var(--yellow); color: var(--black); }
+body.dark .btn:hover { background: var(--yellow-hi); }
+body.dark .btn.ghost { background: transparent; color: var(--yellow); }
+body.dark .btn.ghost:hover { background: var(--yellow); color: var(--black); }
+body.dark .page-head .chip { background: var(--yellow); color: var(--black); border-color: var(--yellow); }
+body.dark #site-footer { margin-top: 0; }
+body.dark main { padding-bottom: 60px; }
+body.dark[data-page="home"] main { padding-bottom: 0; }
+
+/* --- Dark theme: Quiz --- */
+body.dark .progress { background: #2a2a2a; }
+body.dark .option, body.dark .setup label { background: #141414; border-color: #2a2a2a; }
+body.dark .option:hover, body.dark .option:has(input:checked), body.dark .setup label:has(input:checked) { border-color: var(--yellow); }
+body.dark .result .pic { background: #000 !important; }
+
+/* --- Dark theme: Deals --- */
+body.dark .deal .badge { background: var(--black); color: var(--yellow); }
+body.dark .deal .badge.ended { background: rgba(0,0,0,.15); color: var(--muted-light); }
+body.dark .deal .terms { color: var(--muted-light); border-top-color: rgba(0,0,0,.25); }
+
+/* --- Dark theme: Support --- */
+body.dark details:not(.more) { background: #141414; border: 1px solid #2a2a2a; }
+body.dark .policy .card th, body.dark .policy .card td { border-bottom-color: rgba(0,0,0,.15); }
+body.dark .policy thead th { color: var(--black); }
+body.dark .card h3 { color: var(--black); }
+
+/* --- Dark theme: Cart --- */
+body.dark .cart-item { border-bottom-color: #2a2a2a; }
+body.dark .qty button, body.dark .remove { border-color: #444; color: var(--cream); }
+body.dark .qty button:hover, body.dark .remove:hover { background: var(--yellow); border-color: var(--yellow); color: var(--black); }
+body.dark .cart-item .thumb { background: #000; }
+body.dark .warn { background: var(--yellow); color: var(--black); }
+body.dark .warn a { color: var(--black); }
+body.dark .summary-row.total { color: var(--black); border-top-color: rgba(0,0,0,.2); }
+body.dark .card .btn[disabled] { opacity: .35; }
