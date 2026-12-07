@@ -88,7 +88,7 @@ p { margin: 0 0 1em; }
 #site-header { background: var(--black); color: var(--cream); position: sticky; top: 0; z-index: 50; }
 .nav { padding: 0 var(--edge); height: 68px; display: flex; align-items: center; gap: 44px; }
 .logo { display: flex; align-items: center; gap: 10px; color: var(--cream); text-decoration: none; font-family: var(--display); font-stretch: 118%; font-size: 1.25rem; font-weight: 800; letter-spacing: -.01em; }
-.logo svg { width: 28px; color: var(--yellow); }
+.logo svg { width: 30px; height: 30px; color: var(--yellow); }
 .nav a { text-decoration: none; }
 .nav-main { display: flex; gap: 30px; }
 .nav-main a { color: var(--cream); font-weight: 500; font-size: .95rem; padding: 6px 0; border-bottom: 2px solid transparent; }
@@ -494,3 +494,9 @@ body.dark .card .btn[disabled] { opacity: .35; }
 /* Outline buttons sitting on a yellow card: black outline + black text */
 body.dark .card .btn.ghost { background: transparent; border-color: var(--black); color: var(--black); }
 body.dark .card .btn.ghost:hover { background: var(--black); color: var(--yellow); }
+
+/* --- Logo --- */
+#site-header { --logo-hole: #0c0c0c; }
+body.dark #site-header { --logo-hole: #1c1c1c; }
+.footer-logo { display: flex; align-items: center; gap: 10px; --logo-hole: var(--black); }
+.footer-logo svg { width: 30px; height: 30px; color: var(--yellow); }

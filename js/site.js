@@ -9,6 +9,10 @@
    ========================================================================== */
 
 /* ---------- 1. Header and footer ---------- */
+/* The ZenChronos logo mark. currentColor = whatever text color it sits in;
+   the small top dot uses --logo-hole so it matches the background behind it. */
+const LOGO_SVG = `<svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="56" y="28" width="6" height="8" rx="2" fill="currentColor"/><circle cx="32" cy="32" r="26.5" fill="none" stroke="currentColor" stroke-width="4"/><g stroke="currentColor" stroke-linecap="round"><line x1="32.00" y1="9.50" x2="32.00" y2="12.20" stroke-width="2.2"/><line x1="43.25" y1="12.51" x2="42.50" y2="13.81" stroke-width="1.3"/><line x1="51.49" y1="20.75" x2="50.19" y2="21.50" stroke-width="1.3"/><line x1="54.50" y1="32.00" x2="51.80" y2="32.00" stroke-width="2.2"/><line x1="51.49" y1="43.25" x2="50.19" y2="42.50" stroke-width="1.3"/><line x1="43.25" y1="51.49" x2="42.50" y2="50.19" stroke-width="1.3"/><line x1="32.00" y1="54.50" x2="32.00" y2="51.80" stroke-width="2.2"/><line x1="20.75" y1="51.49" x2="21.50" y2="50.19" stroke-width="1.3"/><line x1="12.51" y1="43.25" x2="13.81" y2="42.50" stroke-width="1.3"/><line x1="9.50" y1="32.00" x2="12.20" y2="32.00" stroke-width="2.2"/><line x1="12.51" y1="20.75" x2="13.81" y2="21.50" stroke-width="1.3"/><line x1="20.75" y1="12.51" x2="21.50" y2="13.81" stroke-width="1.3"/></g><path d="M32 15.5 A16.5 16.5 0 0 1 32 48.5 A8.25 8.25 0 0 1 32 32 A8.25 8.25 0 0 0 32 15.5 Z" fill="currentColor"/><circle cx="32" cy="32" r="16.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="32" cy="23.75" r="2.3" fill="currentColor"/><circle cx="32" cy="40.25" r="2.3" fill="var(--logo-hole, #1c1c1c)"/></svg>`;
+
 function renderChrome() {
   const page = document.body.dataset.page; // e.g. <body data-page="compare">
   const link = (href, label, key) =>
@@ -18,9 +22,10 @@ function renderChrome() {
   if (header) {
     header.innerHTML = `
       <nav class="nav" aria-label="Main">
-        <!-- TODO (Russell): placeholder logo. I want to make a better one later. -->
+        <!-- Logo: a watch face (bezel, hour ticks, crown) with a balance symbol in the middle:
+             "Zen" (balance) + "Chronos" (time). Drawn in code so it stays sharp at any size. -->
         <a class="logo" href="index.html" aria-label="ZenChronos home">
-          <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="66 10" stroke-linecap="round" transform="rotate(-60 16 16)"/><path d="M16 9v7l4 3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          ${LOGO_SVG}
           <span>ZenChronos</span>
         </a>
         <div class="nav-main">
@@ -46,7 +51,7 @@ function renderChrome() {
     footer.innerHTML = `
       <div class="footer-inner">
         <div>
-          <strong>ZenChronos</strong>
+          <strong class="footer-logo">${LOGO_SVG}ZenChronos</strong>
           <p>Timeless Innovation, Seamless Connection.</p>
         </div>
         <div class="footer-links">
