@@ -64,60 +64,57 @@
             <p class="muted">The ${c.line} line. ${c.blurb}</p>
           </div>
         </div>
-        <div class="grid cols-2">
+        <div class="grid cols-3">
           ${WATCHES.filter(w => w.category === key).map(card).join("")}
         </div>
       </section>`).join("");
 
-    /* One product card. Base models get a wide card with the line's description;
-       the data set doesn't list their materials, colors, reviews or plans. */
+    function listed(v) { return v && v !== "Not listed"; } // skip anything the data set doesn't have
+
+    /* One product card, kept short on purpose:
+       picture, name, price, 3 quick highlights, and buy buttons.
+       Everything else (full specs, plans, a review) sits behind "Details". */
     function card(w) {
       const plans = plansFor(w.id);
-      const colors = w.strapColors.length ? w.strapColors : ["Standard"];
-      const buy = `
-        <div class="actions">
-          ${w.strapColors.length ? `<label class="inline"><span class="sr-only">Strap color for ${w.name}</span>
-            <select data-color="${w.id}">${colors.map(col => `<option>${col}</option>`).join("")}</select></label>` : ""}
-          <button class="btn small" data-add="${w.id}">Add to cart</button>
-          <a href="compare.html?w=${w.id}">Compare</a>
-        </div>`;
-      const specs = `
-        <ul class="specs">
-          ${w.base ? "" : `<li><b>Case:</b> ${w.caseMaterial}</li><li><b>Strap:</b> ${w.strap}</li>`}
-          <li><b>Display:</b> ${w.display}</li>
-          <li><b>Battery:</b> ${w.battery}</li>
-          <li><b>Water:</b> ${w.water}</li>
-          ${w.features.map(f => `<li>${f}</li>`).join("")}
-        </ul>`;
-      const works = `
-        <p class="muted" style="font-size:.82rem;margin:0">Works with:</p>
-        <div class="chips">${plans.length
-          ? plans.map(p => `<a class="chip" href="subscriptions.html?watch=${w.id}">${p.name}</a>`).join("")
-          : `<span class="chip none">No plans listed${w.base ? " for the base model" : " yet"}</span>`}</div>`;
-
-      if (w.base) return `
-        <article class="card product base" id="${w.id}">
-          <div class="pic">${watchSVG(w)}</div>
-          <div>
-            <span class="tag">Base model</span>
-            <h3>ZenChronos ${w.name}</h3>
-            <p class="price">${money(w.price)}</p>
-            <p><em>"${w.tagline}"</em></p>
-            <p class="desc">${w.description}</p>
-            ${buy}
-          </div>
-          <div>${specs}${works}</div>
-        </article>`;
+      const highlights = [
+        `${w.batteryDays}-day battery`,
+        listed(w.water) ? `Water-resistant to ${w.water}` : w.connectivity,
+        w.features[0]
+      ];
+      const specs = [
+        ["Case", w.caseMaterial], ["Strap", w.strap], ["Display", w.display],
+        ["Battery", w.battery], ["Water", w.water], ["Connectivity", w.connectivity]
+      ].filter(([, v]) => listed(v));
 
       return `
         <article class="card product" id="${w.id}">
           <div class="pic">${watchSVG(w)}</div>
-          <div>
+          <div class="body">
+            ${w.base ? `<span class="tag">Base model</span>` : ""}
             <h3>ZenChronos ${w.name}</h3>
-            <p class="price">${money(w.price)} ${stars(w.rating)}</p>
-            ${specs}${works}
-            <blockquote class="quote"><strong>"${w.review.title}"</strong>${w.review.text}</blockquote>
-            ${buy}
+            <p class="price">${money(w.price)} ${w.rating ? stars(w.rating) : ""}</p>
+            <ul class="highlights">${highlights.map(h => `<li>${h}</li>`).join("")}</ul>
+
+            <div class="actions">
+              ${w.strapColors.length ? `<label class="inline"><span class="sr-only">Strap color for ${w.name}</span>
+                <select data-color="${w.id}">${w.strapColors.map(col => `<option>${col}</option>`).join("")}</select></label>` : ""}
+              <button class="btn small" data-add="${w.id}">Add to cart</button>
+            </div>
+
+            <details class="more">
+              <summary>Details</summary>
+              <div>
+                ${w.base ? `<p>${w.description}</p>` : ""}
+                <ul class="specs">
+                  ${specs.map(([k, v]) => `<li><b>${k}:</b> ${v}</li>`).join("")}
+                  ${w.features.slice(1).map(f => `<li>${f}</li>`).join("")}
+                </ul>
+                ${plans.length ? `<p class="small-label">Works with</p>
+                  <div class="chips">${plans.map(p => `<a class="chip" href="subscriptions.html?watch=${w.id}">${p.name}</a>`).join("")}</div>` : ""}
+                ${w.review ? `<blockquote class="quote"><strong>"${w.review.title}"</strong>${w.review.text}</blockquote>` : ""}
+                <a href="compare.html?w=${w.id}">Compare this watch →</a>
+              </div>
+            </details>
           </div>
         </article>`;
     }
@@ -146,7 +143,11 @@
     });
 
     // The page was built after load, so jump to #anchor (e.g. #infinity-luxe) now that it exists
-    if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+    if (location.hash) {
+      const target = document.querySelector(location.hash);
+      target?.querySelector("details")?.setAttribute("open", "");
+      target?.scrollIntoView();
+    }
   </script>
 </body>
 </html>
