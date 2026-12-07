@@ -138,10 +138,12 @@ p { margin: 0 0 1em; }
 /* Real photo option: if images/hero.jpg exists, it covers the whole hero
    (the drawn watch and CSS rays are hidden). If it's missing, the <img>
    removes itself (see index.html) and the drawn version shows instead. */
-.hero-photo { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 70% center; }
+.hero-photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 70% center; }
+.hero-credit { position: absolute; right: var(--edge); bottom: 14px; margin: 0; font-size: .72rem; color: rgba(255,246,214,.55); display: none; }
+.hero:has(.hero-photo) .hero-credit { display: block; }
 .hero:has(.hero-photo) .hero-rays, .hero:has(.hero-photo) .hero-glow, .hero:has(.hero-photo) .hero-watch { display: none; }
 /* darken the left side a little so the text stays readable on any photo */
-.hero:has(.hero-photo)::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(0,0,0,.75) 0%, rgba(0,0,0,.35) 45%, transparent 70%); }
+.hero:has(.hero-photo)::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(0,0,0,.88) 0%, rgba(0,0,0,.7) 32%, rgba(0,0,0,.2) 55%, transparent 68%); }
 .hero-copy { max-width: 560px; }
 .hero h1 { color: #fff; font-size: clamp(2.6rem, 6vw, 5rem); }
 .hero h1 em { font-style: normal; color: var(--yellow); }
