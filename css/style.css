@@ -490,3 +490,7 @@ body.dark .warn { background: var(--yellow); color: var(--black); }
 body.dark .warn a { color: var(--black); }
 body.dark .summary-row.total { color: var(--black); border-top-color: rgba(0,0,0,.2); }
 body.dark .card .btn[disabled] { opacity: .35; }
+
+/* Outline buttons sitting on a yellow card: black outline + black text */
+body.dark .card .btn.ghost { background: transparent; border-color: var(--black); color: var(--black); }
+body.dark .card .btn.ghost:hover { background: var(--black); color: var(--yellow); }
