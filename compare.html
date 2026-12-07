@@ -58,7 +58,10 @@
     const selects = [0, 1, 2].map(i => document.getElementById("pick-" + i));
     selects.forEach((sel, i) => {
       sel.innerHTML = `<option value="">Select watch ${i + 1}</option>` +
-        WATCHES.map(w => `<option value="${w.id}">${w.name}</option>`).join("");
+        // One labeled group per line, so related watches sit together
+        LINE_ORDER.map(line => `<optgroup label="${line} line">` +
+          WATCHES.filter(w => w.model === line).map(w => `<option value="${w.id}">${w.name}</option>`).join("") +
+          `</optgroup>`).join("");
       sel.value = picks[i];
       sel.addEventListener("change", () => { picks[i] = sel.value; draw(); });
     });

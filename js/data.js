@@ -177,6 +177,11 @@ const WATCHES = [
   }
 ];
 
+/* Keep each line together everywhere watches are listed:
+   Element, Element Classic, Element Sport, Pulse, ... (base model first). */
+const LINE_ORDER = ["Element", "Pulse", "Infinity"];
+WATCHES.sort((a, b) => LINE_ORDER.indexOf(a.model) - LINE_ORDER.indexOf(b.model) || (b.base ? 1 : 0) - (a.base ? 1 : 0));
+
 /* The three categories from the home page wireframe */
 const CATEGORIES = {
   fitness:   { label: "Fitness Smart Watches",    line: "Pulse",    blurb: "Rugged, waterproof, and built around your training." },
