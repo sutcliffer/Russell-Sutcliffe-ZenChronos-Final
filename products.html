@@ -6,7 +6,7 @@
   <title>Smartwatches and Accessories | ZenChronos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-page="products">
@@ -19,7 +19,7 @@
         <div>
           <p class="eyebrow">Shop</p>
           <h1>Smartwatches</h1>
-          <p class="lede">Three lines, six watches. Pick by what you'll use it for.</p>
+          <p class="lede">Three lines, nine watches. Pick by what you'll use it for.</p>
         </div>
         <div class="actions">
           <a class="btn ghost" href="compare.html">Compare watches</a>
@@ -65,39 +65,62 @@
           </div>
         </div>
         <div class="grid cols-2">
-          ${WATCHES.filter(w => w.category === key).map(w => {
-            const plans = plansFor(w.id);
-            return `
-            <article class="card product" id="${w.id}">
-              <div class="pic">${watchSVG(w)}</div>
-              <div>
-                <h3>ZenChronos ${w.name}</h3>
-                <p class="price">${money(w.price)} ${stars(w.rating)}</p>
-                <ul class="specs">
-                  <li><b>Case:</b> ${w.caseMaterial}</li>
-                  <li><b>Strap:</b> ${w.strap}</li>
-                  <li><b>Display:</b> ${w.display}</li>
-                  <li><b>Battery:</b> ${w.battery}</li>
-                  <li><b>Water:</b> ${w.water}</li>
-                  ${w.features.map(f => `<li>${f}</li>`).join("")}
-                </ul>
-                <p class="muted" style="font-size:.82rem;margin:0">Works with:</p>
-                <div class="chips">${plans.length
-                  ? plans.map(p => `<a class="chip" href="subscriptions.html?watch=${w.id}">${p.name}</a>`).join("")
-                  : `<span class="chip none">No plans yet</span>`}</div>
-                <blockquote class="quote"><strong>"${w.review.title}"</strong>${w.review.text}</blockquote>
-                <div class="actions">
-                  <label class="inline"><span class="sr-only">Strap color for ${w.name}</span>
-                    <select data-color="${w.id}">${w.strapColors.map(col => `<option>${col}</option>`).join("")}</select>
-                  </label>
-                  <button class="btn small" data-add="${w.id}">Add to cart</button>
-                  <a href="compare.html?w=${w.id}">Compare</a>
-                </div>
-              </div>
-            </article>`;
-          }).join("")}
+          ${WATCHES.filter(w => w.category === key).map(card).join("")}
         </div>
       </section>`).join("");
+
+    /* One product card. Base models get a wide card with the line's description;
+       the data set doesn't list their materials, colors, reviews or plans. */
+    function card(w) {
+      const plans = plansFor(w.id);
+      const colors = w.strapColors.length ? w.strapColors : ["Standard"];
+      const buy = `
+        <div class="actions">
+          ${w.strapColors.length ? `<label class="inline"><span class="sr-only">Strap color for ${w.name}</span>
+            <select data-color="${w.id}">${colors.map(col => `<option>${col}</option>`).join("")}</select></label>` : ""}
+          <button class="btn small" data-add="${w.id}">Add to cart</button>
+          <a href="compare.html?w=${w.id}">Compare</a>
+        </div>`;
+      const specs = `
+        <ul class="specs">
+          ${w.base ? "" : `<li><b>Case:</b> ${w.caseMaterial}</li><li><b>Strap:</b> ${w.strap}</li>`}
+          <li><b>Display:</b> ${w.display}</li>
+          <li><b>Battery:</b> ${w.battery}</li>
+          <li><b>Water:</b> ${w.water}</li>
+          ${w.features.map(f => `<li>${f}</li>`).join("")}
+        </ul>`;
+      const works = `
+        <p class="muted" style="font-size:.82rem;margin:0">Works with:</p>
+        <div class="chips">${plans.length
+          ? plans.map(p => `<a class="chip" href="subscriptions.html?watch=${w.id}">${p.name}</a>`).join("")
+          : `<span class="chip none">No plans listed${w.base ? " for the base model" : " yet"}</span>`}</div>`;
+
+      if (w.base) return `
+        <article class="card product base" id="${w.id}">
+          <div class="pic">${watchSVG(w)}</div>
+          <div>
+            <span class="tag">Base model</span>
+            <h3>ZenChronos ${w.name}</h3>
+            <p class="price">${money(w.price)}</p>
+            <p><em>"${w.tagline}"</em></p>
+            <p class="desc">${w.description}</p>
+            ${buy}
+          </div>
+          <div>${specs}${works}</div>
+        </article>`;
+
+      return `
+        <article class="card product" id="${w.id}">
+          <div class="pic">${watchSVG(w)}</div>
+          <div>
+            <h3>ZenChronos ${w.name}</h3>
+            <p class="price">${money(w.price)} ${stars(w.rating)}</p>
+            ${specs}${works}
+            <blockquote class="quote"><strong>"${w.review.title}"</strong>${w.review.text}</blockquote>
+            ${buy}
+          </div>
+        </article>`;
+    }
 
     document.getElementById("accessory-grid").innerHTML = ACCESSORIES.map(a => `
       <article class="card">
@@ -112,7 +135,7 @@
     document.getElementById("main").addEventListener("click", e => {
       const { add, acc } = e.target.dataset;
       if (add) {
-        const color = document.querySelector(`[data-color="${add}"]`).value;
+        const color = document.querySelector(`[data-color="${add}"]`)?.value || "Standard";
         addToCart({ id: add, kind: "watch", option: color });
         toast(`${findWatch(add).name} (${color}) added <a href="cart.html">View cart</a>`);
       }

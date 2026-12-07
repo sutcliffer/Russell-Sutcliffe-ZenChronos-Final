@@ -6,7 +6,7 @@
   <title>Watch Finder Quiz | ZenChronos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-page="quiz">
@@ -138,7 +138,8 @@
         }
       });
       // Sort: most points first; if tied, the cheaper watch first
-      const ranked = [...WATCHES].sort((a, b) => totals[b.id] - totals[a.id] || a.price - b.price);
+      // Only the variations are scored: base models have no materials or plans listed to recommend from
+      const ranked = WATCHES.filter(w => !w.base).sort((a, b) => totals[b.id] - totals[a.id] || a.price - b.price);
       return { ranked, reasons };
     }
 

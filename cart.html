@@ -6,7 +6,7 @@
   <title>Your Cart | ZenChronos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-page="cart">
@@ -25,7 +25,7 @@
   <script>
     // Look up the product behind a cart line, whatever kind it is
     function info(item) {
-      if (item.kind === "watch") { const w = findWatch(item.id); return { name: "ZenChronos " + w.name, sub: item.option + " strap", price: w.price, thumb: watchSVG(w) }; }
+      if (item.kind === "watch") { const w = findWatch(item.id); return { name: "ZenChronos " + w.name, sub: item.option === "Standard" ? "Base model" : item.option + " strap", price: w.price, thumb: watchSVG(w) }; }
       if (item.kind === "plan") { const p = PLANS.find(x => x.id === item.id); return { name: p.name + " plan", sub: "Billed monthly, starts when your watch arrives", price: p.price, monthly: true, thumb: "∞" }; }
       const a = ACCESSORIES.find(x => x.id === item.id);
       return { name: a.name, sub: a.priceLabel ? "From " + money(a.price) : "Fits " + a.fits, price: a.price, thumb: "+" };
@@ -54,7 +54,7 @@
       box.innerHTML = `
         <div class="cart-layout">
           <div>
-            ${badFit ? `<p class="card" style="border-color:#b8473d;color:#8a2f27">Heads up: the ${info(plan).name} doesn't work with the watch in your cart. <a href="subscriptions.html?watch=${watchIds[0]}">See plans that do</a>.</p>` : ""}
+            ${badFit ? `<p class="warn">Heads up: the ${info(plan).name} doesn't work with the watch in your cart. <a href="subscriptions.html?watch=${watchIds[0]}">See plans that do</a>.</p>` : ""}
             ${cart.map((c, i) => {
               const x = info(c);
               return `

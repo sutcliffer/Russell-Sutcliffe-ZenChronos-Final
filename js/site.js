@@ -18,6 +18,7 @@ function renderChrome() {
   if (header) {
     header.innerHTML = `
       <nav class="nav" aria-label="Main">
+        <!-- TODO (Russell): placeholder logo. I want to make a better one later. -->
         <a class="logo" href="index.html" aria-label="ZenChronos home">
           <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="66 10" stroke-linecap="round" transform="rotate(-60 16 16)"/><path d="M16 9v7l4 3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
           <span>ZenChronos</span>
@@ -27,9 +28,15 @@ function renderChrome() {
           ${link("subscriptions.html", "Subscriptions", "subscriptions")}
           ${link("support.html", "Support", "support")}
         </div>
+        <!-- Cart and Account as icons. aria-label gives screen readers the words the icons replace. -->
         <div class="nav-side">
-          <a href="cart.html"${page === "cart" ? ' aria-current="page"' : ""}>Cart <span class="cart-count" aria-label="items in cart">0</span></a>
-          ${link("account.html", "Account", "account")}
+          <a class="icon-link" href="cart.html" aria-label="Cart"${page === "cart" ? ' aria-current="page"' : ""}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.3 11h10.3l2-8H6.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19.5" r="1.5" fill="currentColor"/><circle cx="16.5" cy="19.5" r="1.5" fill="currentColor"/></svg>
+            <span class="cart-count">0</span>
+          </a>
+          <a class="icon-link" href="account.html" aria-label="Account"${page === "account" ? ' aria-current="page"' : ""}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c.8-4.2 4-6.5 8-6.5s7.2 2.3 8 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </a>
         </div>
       </nav>`;
   }
@@ -85,6 +92,8 @@ function updateCartCount() {
   document.querySelectorAll(".cart-count").forEach(el => {
     el.textContent = count;
     el.hidden = count === 0;
+    // The icon has no visible word, so tell screen readers the count too
+    el.closest("a")?.setAttribute("aria-label", count ? `Cart, ${count} item${count > 1 ? "s" : ""}` : "Cart");
   });
 }
 
@@ -106,56 +115,80 @@ function toast(message) {
 /* ---------- 3. Watch pictures ----------
    Draws a watch as SVG using the colors in data.js. Three shapes match the
    three product lines: Element = classic round, Pulse = rugged round with
-   a chunky bezel, Infinity = bezel-less rounded square. */
-function watchSVG(watch, { time = "10:08" } = {}) {
+   a chunky bezel, Infinity = bezel-less rounded square.
+   Gradients give the case a metal shine and the glass a reflection.
+   { bleed: true } makes the straps extra long so they run off the edges
+   (used for the big hero watch). */
+let svgCount = 0; // gives each picture's gradients a unique id
+function watchSVG(watch, { time = "10:08", bleed = false } = {}) {
   const { shape, caseColor, strapColor, accent } = watch.look;
-  const dark = isDark(caseColor);
-  const edge = dark ? "#000" : "#8c8f94";
-  let body = "";
+  const n = ++svgCount;
+  const metal = `url(#metal-${n})`;
+  const edge = isDark(caseColor) ? "#000" : "#6d6a62";
+  let body = "", screen = "";
 
   if (shape === "square") {
     body = `
-      <rect x="44" y="70" width="112" height="128" rx="34" fill="${caseColor}" stroke="${edge}" stroke-width="1.5"/>
-      <rect x="152" y="112" width="9" height="26" rx="4" fill="${caseColor}" stroke="${edge}"/>
-      <rect x="52" y="78" width="96" height="112" rx="27" fill="#0d1110"/>`;
+      <rect x="152" y="112" width="9" height="26" rx="4" fill="${metal}" stroke="${edge}"/>
+      <rect x="44" y="70" width="112" height="128" rx="34" fill="${metal}" stroke="${edge}" stroke-width="1.2"/>`;
+    screen = `<rect x="52" y="78" width="96" height="112" rx="27"/>`;
   } else if (shape === "rugged") {
-    body = `
-      <rect x="41" y="102" width="10" height="20" rx="3" fill="${caseColor}" stroke="${edge}"/>
-      <rect x="149" y="102" width="10" height="20" rx="3" fill="${caseColor}" stroke="${edge}"/>
-      <rect x="41" y="146" width="10" height="20" rx="3" fill="${caseColor}" stroke="${edge}"/>
-      <rect x="149" y="146" width="10" height="20" rx="3" fill="${caseColor}" stroke="${edge}"/>
-      <circle cx="100" cy="134" r="60" fill="${caseColor}" stroke="${edge}" stroke-width="1.5"/>
-      <circle cx="100" cy="134" r="52" fill="none" stroke="${dark ? "#45484d" : "#6f7378"}" stroke-width="6" stroke-dasharray="3 7"/>
-      <circle cx="100" cy="134" r="45" fill="#0d1110"/>`;
+    body = [[41, 102], [149, 102], [41, 146], [149, 146]]
+      .map(([x, y]) => `<rect x="${x}" y="${y}" width="10" height="20" rx="3" fill="${metal}" stroke="${edge}"/>`).join("") + `
+      <circle cx="100" cy="134" r="60" fill="${metal}" stroke="${edge}" stroke-width="1.2"/>
+      <circle cx="100" cy="134" r="52" fill="none" stroke="#00000055" stroke-width="6" stroke-dasharray="3 7"/>`;
+    screen = `<circle cx="100" cy="134" r="45"/>`;
   } else {
     body = `
-      <circle cx="100" cy="134" r="58" fill="${caseColor}" stroke="${edge}" stroke-width="1.5"/>
-      <rect x="154" y="125" width="9" height="18" rx="3" fill="${caseColor}" stroke="${edge}"/>
-      <circle cx="100" cy="134" r="51" fill="#0d1110"/>`;
+      <rect x="154" y="125" width="9" height="18" rx="3" fill="${metal}" stroke="${edge}"/>
+      <circle cx="100" cy="134" r="58" fill="${metal}" stroke="${edge}" stroke-width="1.2"/>`;
+    screen = `<circle cx="100" cy="134" r="51"/>`;
   }
 
   const ring = shape === "rugged" ? 37 : 40;
+  const top = bleed ? -420 : 0, len = bleed ? 516 : 96; // strap length
   return `
-    <svg class="watch-svg" viewBox="0 0 200 268" role="img" aria-label="Illustration of the ZenChronos ${watch.name}">
-      <rect x="62" y="0" width="76" height="96" rx="14" fill="${strapColor}"/>
-      <rect x="62" y="172" width="76" height="96" rx="14" fill="${strapColor}"/>
-      <rect x="62" y="0" width="76" height="268" rx="14" fill="url(#shade-${watch.id})" opacity=".25"/>
-      <defs><linearGradient id="shade-${watch.id}" x1="0" x2="1"><stop offset="0" stop-color="#000"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000"/></linearGradient></defs>
+    <svg class="watch-svg" viewBox="0 0 200 268" ${bleed ? 'style="overflow:visible"' : ""} role="img" aria-label="Illustration of the ZenChronos ${watch.name}">
+      <defs>
+        <linearGradient id="metal-${n}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="${shade(caseColor, 45)}"/>
+          <stop offset=".45" stop-color="${caseColor}"/>
+          <stop offset="1" stop-color="${shade(caseColor, -45)}"/>
+        </linearGradient>
+        <linearGradient id="strap-${n}" x1="0" x2="1">
+          <stop offset="0" stop-color="${shade(strapColor, -30)}"/>
+          <stop offset=".5" stop-color="${shade(strapColor, 12)}"/>
+          <stop offset="1" stop-color="${shade(strapColor, -30)}"/>
+        </linearGradient>
+        <clipPath id="glass-${n}">${screen}</clipPath>
+      </defs>
+      <rect x="62" y="${top}" width="76" height="${len}" rx="14" fill="url(#strap-${n})"/>
+      <rect x="62" y="172" width="76" height="${len}" rx="14" fill="url(#strap-${n})"/>
       ${body}
+      <g fill="#0b0b0b">${screen}</g>
       <circle cx="100" cy="134" r="${ring}" fill="none" stroke="#ffffff14" stroke-width="5"/>
       <circle cx="100" cy="134" r="${ring}" fill="none" stroke="${accent}" stroke-width="5" stroke-linecap="round"
               stroke-dasharray="${(2 * Math.PI * ring * 0.68).toFixed(1)} 999" transform="rotate(-90 100 134)"/>
-      <text x="100" y="140" text-anchor="middle" font-family="Inter, sans-serif" font-size="21" font-weight="600" fill="#f2efe8">${time}</text>
+      <text x="100" y="140" text-anchor="middle" font-family="Inter, sans-serif" font-size="21" font-weight="600" fill="#fff8dc">${time}</text>
       <text x="100" y="158" text-anchor="middle" font-family="Inter, sans-serif" font-size="8" letter-spacing="1.5" fill="${accent}">${watch.model.toUpperCase()}</text>
+      <!-- glass reflection -->
+      <path d="M40 60 L140 60 L60 200 L40 200 Z" fill="#fff" opacity=".07" clip-path="url(#glass-${n})"/>
     </svg>`;
 }
 function isDark(hex) {
   const n = parseInt(hex.slice(1), 16);
   return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 < 110;
 }
+/* Lighten (+) or darken (-) a hex color */
+function shade(hex, amt) {
+  const n = parseInt(hex.slice(1), 16);
+  const c = v => Math.max(0, Math.min(255, v + amt)).toString(16).padStart(2, "0");
+  return "#" + c(n >> 16) + c((n >> 8) & 255) + c(n & 255);
+}
 
-/* Star rating text, e.g. "★★★★☆ 4.0" */
+/* Star rating text, e.g. "★★★★☆ 4.0". Base models have no reviews in the data. */
 function stars(r) {
+  if (r == null) return `<span class="stars muted-stars">No reviews yet</span>`;
   const full = Math.round(r);
   return `<span class="stars" aria-label="${r.toFixed(1)} out of 5 stars">${"★".repeat(full)}${"☆".repeat(5 - full)} <span>${r.toFixed(1)}</span></span>`;
 }

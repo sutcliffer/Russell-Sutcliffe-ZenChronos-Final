@@ -8,11 +8,64 @@
    Data clean-up notes (from my Missing Inventory Analysis):
    - The plans document lists models that don't exist ("Element Luxe",
      "Pulse Stealth"). Those were dropped; only the 6 real variants are used.
-   - No plan lists the Element Sport, so it shows "no plans yet".
+   - No plan lists the Element Sport or any base model, so they show "no plans".
    - Water resistance isn't listed for the Infinity line, so it says so.
    ========================================================================== */
 
 const WATCHES = [
+  /* ---- Base models ----
+     The data set lists each line's base model with its own price, but no
+     materials, strap colors, reviews or plan compatibility for them. */
+  {
+    id: "element", base: true,
+    model: "Element", name: "Element",
+    category: "everyday", focus: "Everyday Usage",
+    tagline: "Elegance Meets Everyday Efficiency",
+    description: "The perfect blend of classic design and modern technology. Ideal for professionals and multitaskers, the Element is both a statement piece and a smart assistant.",
+    price: 249.99,
+    caseMaterial: "Not listed", strap: "Not listed", strapColors: [],
+    battery: "10 days", batteryDays: 10,
+    display: '1.3" AMOLED',
+    water: "50 m",
+    connectivity: "GPS + NFC payments",
+    features: ["Heart rate and sleep monitoring", "GPS + NFC payment integration", "Syncs with iOS and Android"],
+    review: null, rating: null,
+    look: { shape: "round", caseColor: "#d8d4c8", strapColor: "#1b1b1b", accent: "#f2c94c" }
+  },
+  {
+    id: "pulse", base: true,
+    model: "Pulse", name: "Pulse",
+    category: "fitness", focus: "Fitness",
+    tagline: "Driven by Data, Designed for Performance",
+    description: "Your perfect workout companion. Built to withstand the toughest training sessions, with advanced fitness tracking, real-time performance insights, and durable construction.",
+    price: 329.99,
+    caseMaterial: "Not listed", strap: "Not listed", strapColors: [],
+    battery: "14 days (quick charge)", batteryDays: 14,
+    display: '1.4" rugged AMOLED',
+    water: "100 m",
+    connectivity: "Bluetooth 5.0 + Wi-Fi",
+    features: ["ECG and VO2 Max", "Built-in workout modes and coaching", "Bluetooth 5.0 + Wi-Fi"],
+    review: null, rating: null,
+    look: { shape: "rugged", caseColor: "#3a3a3a", strapColor: "#1b1b1b", accent: "#f2c94c" }
+  },
+  {
+    id: "infinity", base: true,
+    model: "Infinity", name: "Infinity",
+    category: "smarthome", focus: "Smart Home",
+    tagline: "Limitless Potential, Limitless Style",
+    description: "The pinnacle of wearable technology. For tech aficionados who want nothing less than the best: the most advanced features in a sleek, sophisticated design.",
+    price: 449.99,
+    caseMaterial: "Not listed", strap: "Not listed", strapColors: [],
+    battery: "20 days (wireless charging)", batteryDays: 20,
+    display: '1.5" bezel-less OLED, always-on',
+    water: "Not listed",
+    connectivity: "Cellular 4G LTE",
+    features: ["AI-driven personal assistant", "Built-in smart home control hub", "Calls without your phone"],
+    review: null, rating: null,
+    look: { shape: "square", caseColor: "#c9c4b6", strapColor: "#1b1b1b", accent: "#f2c94c" }
+  },
+
+  /* ---- Variations ---- */
   {
     id: "element-classic",
     model: "Element", name: "Element Classic",
