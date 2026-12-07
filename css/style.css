@@ -8,16 +8,16 @@
    ========================================================================== */
 
 :root {
-  --yellow: #f5cf2e;      /* main yellow: big blocks, buttons on black */
-  --yellow-hi: #ffe36b;   /* hover / glow */
-  --yellow-soft: #fbe48c; /* page background */
+  --yellow: #f3e5a0;      /* main pale yellow: big blocks, buttons on black */
+  --yellow-hi: #f9efc2;   /* hover / glow */
+  --yellow-soft: #fbf6dd; /* page background (palest) */
   --black: #0c0c0c;
   --black-2: #171717;     /* cards */
   --black-3: #262626;     /* lines on black */
   --cream: #fff6d6;       /* text on black */
   --muted-dark: #b3ab94;  /* secondary text on black */
-  --muted-light: #4a4120; /* secondary text on yellow */
-  --line: #d9bd4a;        /* lines on yellow */
+  --muted-light: #554d33; /* secondary text on yellow */
+  --line: #ddd09a;        /* lines on yellow */
   --radius: 14px;
   --wrap: 1180px;
   --edge: clamp(20px, 3vw, 44px); /* gap between content and the browser walls */
@@ -117,25 +117,31 @@ p { margin: 0 0 1em; }
   --spot-x: 70%; /* where the light (and the watch) sits */
 }
 .hero-rays, .hero-glow { position: absolute; z-index: -2; pointer-events: none; }
-.hero-rays { /* the rays: an oversized square centered on the watch, so it can spin */
+.hero-rays { /* the rays: an oversized square centered on the watch, */
   width: 2400px; height: 2400px; left: var(--spot-x); top: 50%;
   margin: -1200px 0 0 -1200px;
-  background: repeating-conic-gradient(from 0deg, rgba(245, 207, 46, .6) 0deg 4deg, transparent 4deg 13deg);
+  background: repeating-conic-gradient(from 0deg, rgba(240, 224, 150, .6) 0deg 4deg, transparent 4deg 13deg);
   -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,.5) 14%, transparent 30%);
           mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,.5) 14%, transparent 30%);
-  animation: spin 160s linear infinite;
 }
 .hero-glow { /* the warm glow right behind the watch */
   inset: 0;
-  background: radial-gradient(circle at var(--spot-x) 50%, rgba(255, 227, 107, .95) 0%, rgba(245, 207, 46, .6) 12%, rgba(245, 207, 46, .14) 30%, transparent 46%);
+  background: radial-gradient(circle at var(--spot-x) 50%, rgba(252, 244, 205, .95) 0%, rgba(240, 224, 150, .6) 12%, rgba(240, 224, 150, .14) 30%, transparent 46%);
 }
-@keyframes spin { to { transform: rotate(360deg); } }
 .hero-watch {
   position: absolute; z-index: -1; top: 50%; left: var(--spot-x);
   height: 108%; transform: translate(-50%, -50%) rotate(-8deg);
   filter: drop-shadow(0 30px 50px rgba(0,0,0,.65));
 }
 .hero-watch svg { height: 100%; width: auto; }
+
+/* Real photo option: if images/hero.jpg exists, it covers the whole hero
+   (the drawn watch and CSS rays are hidden). If it's missing, the <img>
+   removes itself (see index.html) and the drawn version shows instead. */
+.hero-photo { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 70% center; }
+.hero:has(.hero-photo) .hero-rays, .hero:has(.hero-photo) .hero-glow, .hero:has(.hero-photo) .hero-watch { display: none; }
+/* darken the left side a little so the text stays readable on any photo */
+.hero:has(.hero-photo)::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(0,0,0,.75) 0%, rgba(0,0,0,.35) 45%, transparent 70%); }
 .hero-copy { max-width: 560px; }
 .hero h1 { color: #fff; font-size: clamp(2.6rem, 6vw, 5rem); }
 .hero h1 em { font-style: normal; color: var(--yellow); }
@@ -158,7 +164,7 @@ p { margin: 0 0 1em; }
 .hero-quiz b { display: block; font-family: var(--display); font-stretch: 112%; font-size: 1.15rem; line-height: 1.15; }
 .hero-quiz small { display: block; margin-top: 4px; font-size: .88rem; color: var(--muted-light); }
 .hero-quiz .go { flex-shrink: 0; width: 46px; height: 46px; border-radius: 50%; background: var(--black); color: var(--yellow); display: grid; place-items: center; font-size: 1.3rem; }
-@media (prefers-reduced-motion: reduce) { .hero-rays { animation: none; } html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 /* ---------- Home tiles ---------- */
 .tiles { display: grid; }
@@ -194,7 +200,7 @@ p { margin: 0 0 1em; }
 .cat-head { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; margin-bottom: 24px; flex-wrap: wrap; }
 .product { display: grid; grid-template-columns: 150px 1fr; gap: 24px; scroll-margin-top: 90px; }
 .product:target { outline: 3px solid var(--black); outline-offset: 3px; }
-.product .pic { background: radial-gradient(circle, rgba(245,207,46,.35), transparent 70%), var(--black); border-radius: 12px; padding: 14px 18px; align-self: start; }
+.product .pic { background: radial-gradient(circle, rgba(240,224,150,.35), transparent 70%), var(--black); border-radius: 12px; padding: 14px 18px; align-self: start; }
 .product.base { grid-column: 1 / -1; grid-template-columns: 200px 1fr 1fr; background: var(--black); border: 2px solid var(--yellow); }
 .product.base .desc { color: var(--muted-dark); }
 .tag { display: inline-block; font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; padding: 3px 9px; border-radius: 6px; background: var(--yellow); color: var(--black); margin-bottom: 8px; }
@@ -226,7 +232,7 @@ label.inline { font-size: .85rem; display: flex; flex-direction: column; gap: 4p
 .compare th[scope="row"] { text-align: left; font-weight: 800; width: 16%; font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; }
 .compare thead td, .compare thead th { border-bottom: none; }
 .compare select { width: 100%; }
-.compare .pic { background: radial-gradient(circle, rgba(245,207,46,.4), transparent 68%), var(--black); border-radius: 14px; padding: 16px 30px; max-width: 220px; margin: 0 auto 10px; aspect-ratio: 200/268; display: grid; place-items: center; }
+.compare .pic { background: radial-gradient(circle, rgba(240,224,150,.4), transparent 68%), var(--black); border-radius: 14px; padding: 16px 30px; max-width: 220px; margin: 0 auto 10px; aspect-ratio: 200/268; display: grid; place-items: center; }
 .compare a { font-weight: 600; }
 .compare .empty { color: var(--muted-light); font-size: .9rem; }
 .compare td.best { background: var(--black); color: var(--cream); border-radius: 10px; }
@@ -249,7 +255,7 @@ label.inline { font-size: .85rem; display: flex; flex-direction: column; gap: 4p
 .option small { color: var(--muted-dark); }
 .quiz-nav { display: flex; justify-content: space-between; margin-top: 28px; }
 .result { display: grid; grid-template-columns: 230px 1fr; gap: 36px; align-items: start; }
-.result .pic { background: radial-gradient(circle, rgba(245,207,46,.55), transparent 70%), var(--black); border-radius: 18px; padding: 24px 34px; }
+.result .pic { background: radial-gradient(circle, rgba(240,224,150,.55), transparent 70%), var(--black); border-radius: 18px; padding: 24px 34px; }
 .setup { margin: 18px 0; display: grid; gap: 10px; }
 .setup label { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 2px solid var(--black); border-radius: 12px; background: var(--black-2); color: var(--cream); cursor: pointer; }
 .setup label .muted { color: var(--muted-dark); }
