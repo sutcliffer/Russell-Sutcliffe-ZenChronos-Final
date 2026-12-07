@@ -232,3 +232,39 @@ const ACCESSORIES = [
 const findWatch = id => WATCHES.find(w => w.id === id);
 const plansFor = watchId => PLANS.filter(p => p.watches.includes(watchId));
 const money = n => "$" + n.toFixed(2);
+
+/* ==========================================================================
+   Feature checklist for the Compare page
+   --------------------------------------------------------------------------
+   Most features belong to a whole line (Element / Pulse / Infinity), so they
+   are listed per line. Sources: Product Information (key features), FAQs
+   (iOS/Android, GPS on Pulse, what Pulse Active tracks), Company Profile
+   (customizable faces), Accessories, and Shipping & Returns (warranty).
+   A feature that no document mentions for a line is left out, and the
+   Compare page shows "—" for it.
+   ========================================================================== */
+const LINE_FEATURES = {
+  Element:  ["heart", "sleep", "gps", "nfc", "iosAndroid", "faces"],
+  Pulse:    ["heart", "sleep", "steps", "ecg", "vo2", "workouts", "coaching", "zenfitApp", "gps", "wifi", "bluetooth", "quickCharge", "iosAndroid", "faces", "scale"],
+  Infinity: ["alwaysOn", "faces", "ai", "smartHome", "calls", "cellular", "wirelessCharge", "iosAndroid", "scale"]
+};
+// Features only one variant has
+const VARIANT_FEATURES = {
+  "infinity-luxe": ["sapphire"]
+};
+const hasFeature = (w, f) => LINE_FEATURES[w.model].includes(f) || (VARIANT_FEATURES[w.id] || []).includes(f);
+
+/* Which accessories fit which watches (from the Accessories document).
+   Base models only get an accessory when it fits every variation of their line. */
+const ACCESSORY_FITS = {
+  zenpower:       ["element", "element-classic", "element-sport", "infinity", "infinity-luxe", "infinity-stealth"],
+  zenstrap:       WATCHES.map(w => w.id),
+  zenguard:       ["pulse", "pulse-active", "pulse-adventure", "infinity", "infinity-luxe", "infinity-stealth"],
+  "zenfit-scale": ["pulse", "pulse-active", "pulse-adventure", "infinity", "infinity-luxe", "infinity-stealth"],
+  zensound:       ["pulse-active", "infinity", "infinity-luxe", "infinity-stealth"],
+  zenlink:        ["infinity", "infinity-luxe", "infinity-stealth"]
+};
+const accessoriesFor = id => ACCESSORIES.filter(a => ACCESSORY_FITS[a.id].includes(id));
+
+// Warranty in years (Shipping & Returns policy: 1 year, 3 for Infinity)
+const warrantyYears = w => (w.model === "Infinity" ? 3 : 1);

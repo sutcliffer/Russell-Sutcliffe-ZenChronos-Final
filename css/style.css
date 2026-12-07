@@ -238,9 +238,20 @@ label.inline { font-size: .85rem; display: flex; flex-direction: column; gap: 4p
 
 /* ---------- Compare page (wireframe: labels down the left, 3 watch columns) ---------- */
 .compare { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.compare th, .compare td { padding: 18px 14px; text-align: center; vertical-align: top; border-bottom: 1px solid var(--line); }
-.compare th[scope="row"] { text-align: left; font-weight: 800; width: 16%; font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; }
+.compare th, .compare td { padding: 12px 14px; text-align: center; vertical-align: top; border-bottom: 1px solid var(--line); }
+.compare th[scope="row"] { text-align: left; font-weight: 800; width: 21%; font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; }
 .compare thead td, .compare thead th { border-bottom: none; }
+/* The watch pickers stay stuck under the nav while you scroll the long table */
+.compare thead th, .compare thead td { position: sticky; top: 68px; z-index: 5; background: var(--yellow-soft); padding-top: 14px; padding-bottom: 14px; box-shadow: 0 2px 0 var(--black); }
+.compare tr.section th { text-align: left; font-family: var(--display); font-stretch: 115%; font-weight: 800; font-size: 1.35rem; text-transform: none; letter-spacing: -.01em; padding: 40px 0 10px; border-bottom: 2px solid var(--black); }
+.compare .yes { font-size: 1.15rem; color: var(--black); }
+.compare td.best .yes { color: var(--yellow); }
+.compare .no { color: #b9ad85; }
+.compare .stars { color: var(--black); }
+.compare .stars span { color: var(--muted-light); }
+.compare td.best .stars, .compare td.best .stars span { color: var(--yellow); }
+.compare ul.plain { list-style: none; padding: 0; margin: 0; font-size: .88rem; }
+.compare ul.plain li { padding: 2px 0; }
 .compare select { width: 100%; }
 .compare .pic { background: radial-gradient(circle, rgba(240,224,150,.4), transparent 68%), var(--black); border-radius: 14px; padding: 16px 30px; max-width: 220px; margin: 0 auto 10px; aspect-ratio: 200/268; display: grid; place-items: center; }
 .compare a { font-weight: 600; }

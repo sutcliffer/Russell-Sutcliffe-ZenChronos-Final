@@ -39,7 +39,7 @@
       </thead>
       <tbody id="compare-body"></tbody>
     </table>
-    <p class="muted" style="margin-top:18px;font-size:.88rem">Highlighted cells show the best value in that row. Prices are for the base strap; see the product page for colors.</p>
+    <p class="muted" style="margin-top:18px;font-size:.88rem">Highlighted cells show the best value in that row. <span aria-hidden="true">—</span> means the feature isn't listed for that watch in ZenChronos's product information.</p>
   </main>
 
   <footer id="site-footer"></footer>
@@ -63,45 +63,108 @@
       sel.addEventListener("change", () => { picks[i] = sel.value; draw(); });
     });
 
+    /* ---------- Row helpers ---------- */
+    const dash = `<span class="no" aria-label="Not listed">—</span>`;
+    const check = f => w => hasFeature(w, f) ? `<span class="yes" aria-label="Yes">✓</span>` : dash;
+    const listed = v => v && v !== "Not listed";
+
+    /* Every row of the table, grouped into sections like Apple's compare page.
+       { section } = a heading row.
+       [label, cell] = a normal row; cell(watch) returns that watch's cell.
+       best = { value(watch) -> number or null, low: true if lower is better, note }
+         highlights the winner(s) in that row. */
+    const ROWS = [
+      { section: "Overview" },
+      { label: "", cell: w => `<div class="pic">${watchSVG(w)}</div><a href="products.html#${w.id}">See more of this watch</a>` },
+      { label: "Price", cell: w => `<span class="price">${money(w.price)}</span>`, best: { value: w => w.price, low: true, note: "Lowest price" } },
+      { label: "Focus", cell: w => `<span class="focus-tag">${w.focus}</span>` },
+      { label: "Model type", cell: w => w.base ? "Base model" : `${w.model} variation` },
+
+      { section: "Design" },
+      { label: "Case", cell: w => listed(w.caseMaterial) ? w.caseMaterial : dash },
+      { label: "Strap", cell: w => listed(w.strap) ? w.strap : dash },
+      { label: "Strap colors", cell: w => w.strapColors.length ? w.strapColors.join(", ") : dash },
+      { label: "Sapphire glass", cell: check("sapphire") },
+
+      { section: "Display" },
+      { label: "Screen size", cell: w => w.display.split(" ")[0], best: { value: w => parseFloat(w.display), note: "Largest screen" } },
+      { label: "Screen type", cell: w => w.display.replace(/^[\d.]+" /, "").replace(", always-on", "") },
+      { label: "Always-on display", cell: check("alwaysOn") },
+      { label: "Custom watch faces", cell: check("faces") },
+
+      { section: "Health and Fitness" },
+      { label: "Heart rate", cell: check("heart") },
+      { label: "Sleep tracking", cell: check("sleep") },
+      { label: "Steps and calories", cell: check("steps") },
+      { label: "ECG", cell: check("ecg") },
+      { label: "VO2 Max", cell: check("vo2") },
+      { label: "Built-in workout modes", cell: check("workouts") },
+      { label: "Personal coaching", cell: check("coaching") },
+      { label: "ZenFit app", cell: check("zenfitApp") },
+      { label: "ZenFit Smart Scale sync", cell: check("scale") },
+
+      { section: "Smart Features" },
+      { label: "AI personal assistant", cell: check("ai") },
+      { label: "Smart home control hub", cell: check("smartHome") },
+      { label: "Calls without your phone", cell: check("calls") },
+      { label: "NFC payments", cell: check("nfc") },
+
+      { section: "Connectivity" },
+      { label: "Cellular 4G LTE", cell: check("cellular") },
+      { label: "GPS", cell: check("gps") },
+      { label: "Wi-Fi", cell: check("wifi") },
+      { label: "Bluetooth 5.0", cell: check("bluetooth") },
+      { label: "iPhone and Android", cell: check("iosAndroid") },
+
+      { section: "Battery and Charging" },
+      { label: "Battery life", cell: w => `${w.batteryDays} days`, best: { value: w => w.batteryDays, note: "Longest battery" } },
+      { label: "Quick charge", cell: check("quickCharge") },
+      { label: "Wireless charging", cell: check("wirelessCharge") },
+
+      { section: "Durability" },
+      { label: "Water resistance", cell: w => listed(w.water) ? w.water : dash, best: { value: w => parseInt(w.water) || null, note: "Most water-resistant" } },
+
+      { section: "Plans and Accessories" },
+      { label: "Works with plans", cell: w => {
+          const p = plansFor(w.id);
+          return p.length ? `<div class="chips" style="justify-content:center">${p.map(x => `<a class="chip" href="subscriptions.html?watch=${w.id}">${x.name}</a>`).join("")}</div>` : dash;
+        } },
+      { label: "Accessories", cell: w => `<ul class="plain">${accessoriesFor(w.id).map(a => `<li>${a.name.replace("ZenChronos ", "")}</li>`).join("")}</ul>` },
+
+      { section: "Warranty and Reviews" },
+      { label: "Warranty", cell: w => `${warrantyYears(w)} year${warrantyYears(w) > 1 ? "s" : ""}`, best: { value: warrantyYears, note: "Longest warranty" } },
+      { label: "Customer rating", cell: w => w.rating ? stars(w.rating) : dash, best: { value: w => w.rating, note: "Top rated" } },
+
+      { label: "", cell: w => `<button class="btn small" data-add="${w.id}">Add to cart</button>` }
+    ];
+
+    /* Which watches win a row? Only counts watches that have a value, and only
+       highlights when there's a real difference (not when they're all equal). */
+    function winners(best, ws) {
+      const vals = ws.map(w => w && best.value(w)).filter(v => v != null);
+      if (vals.length < 2 || vals.every(v => v === vals[0])) return () => false;
+      const top = best.low ? Math.min(...vals) : Math.max(...vals);
+      return w => w && best.value(w) === top;
+    }
+
     function draw() {
       const ws = picks.map(id => findWatch(id)); // undefined if a slot is empty
       // Keep the URL in sync so a comparison can be shared or bookmarked
       history.replaceState(null, "", "?w=" + picks.filter(Boolean).join(","));
 
-      // Find the "best" value in a row (cheapest price, longest battery)
-      const chosen = ws.filter(Boolean);
-      const cheapest = Math.min(...chosen.map(w => w.price));
-      const longest = Math.max(...chosen.map(w => w.batteryDays));
-      const best = (w, isBest) => chosen.length > 1 && w && isBest ? ' class="best"' : "";
-
-      // Each row: [label, function that makes one cell's HTML]
-      const rows = [
-        ["", w => `<div class="pic">${watchSVG(w)}</div><a href="products.html#${w.id}">See more of this watch</a>`],
-        ["Price", w => `<span class="price">${money(w.price)}</span>`, w => w.price === cheapest, "Lowest price"],
-        ["Battery", w => w.battery, w => w.batteryDays === longest, "Longest battery"],
-        ["Materials", w => w.base
-          ? `<span class="not-listed">Not listed for the base model</span>`
-          : `${w.caseMaterial}<br><span class="muted">${w.strap}: ${w.strapColors.join(", ")}</span>`],
-        ["Water", w => w.water === "Not listed" ? `<span class="not-listed">Not listed</span>` : w.water],
-        ["Works with", w => {
-          const p = plansFor(w.id);
-          return p.length
-            ? `<div class="chips" style="justify-content:center">${p.map(x => `<a class="chip" href="subscriptions.html?watch=${w.id}">${x.name}</a>`).join("")}</div>`
-            : `<span class="not-listed">No plans listed${w.base ? " for the base model" : " yet"}</span>`;
-        }],
-        ["Focus", w => `<span class="focus-tag">${w.focus}</span>`],
-        ["", w => `<button class="btn small" data-add="${w.id}">Add to cart</button>`]
-      ];
-
-      document.getElementById("compare-body").innerHTML = rows.map(([label, cell, isBest, note]) => `
-        <tr>
-          ${label ? `<th scope="row">${label}</th>` : `<td></td>`}
-          ${ws.map(w => {
-            if (!w) return `<td class="empty">${label === "" && cell === rows[0][1] ? "Pick a watch above" : "—"}</td>`;
-            const win = isBest && isBest(w);
-            return `<td${best(w, win)}>${win && chosen.length > 1 ? `<span class="best-note">${note}</span>` : ""}${cell(w)}</td>`;
-          }).join("")}
-        </tr>`).join("");
+      document.getElementById("compare-body").innerHTML = ROWS.map((row, i) => {
+        if (row.section) return `<tr class="section"><th colspan="4" scope="colgroup">${row.section}</th></tr>`;
+        const isWin = row.best ? winners(row.best, ws) : () => false;
+        return `
+          <tr>
+            ${row.label ? `<th scope="row">${row.label}</th>` : `<td></td>`}
+            ${ws.map(w => {
+              if (!w) return `<td class="empty">${i === 1 ? "Pick a watch above" : ""}</td>`;
+              const win = isWin(w);
+              return `<td${win ? ' class="best"' : ""}>${win ? `<span class="best-note">${row.best.note}</span>` : ""}${row.cell(w)}</td>`;
+            }).join("")}
+          </tr>`;
+      }).join("");
     }
 
     // One click handler for every "Add to cart" button in the table
