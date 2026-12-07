@@ -89,7 +89,7 @@
     const pics = { fitness: "pulse-adventure", everyday: "element-classic", smarthome: "infinity-stealth" };
     document.getElementById("category-tiles").innerHTML = Object.entries(CATEGORIES).map(([key, c]) => `
       <a class="tile" href="products.html#${key}">
-        <div class="mini">${watchSVG(findWatch(pics[key]))}</div>
+        <div class="mini">${watchPic(findWatch(pics[key]))}</div>
         <div>
           <h3>${c.label}</h3>
           <p>${c.blurb}</p>

@@ -75,7 +75,7 @@
          highlights the winner(s) in that row. */
     const ROWS = [
       { section: "Overview" },
-      { label: "", cell: w => `<div class="pic">${watchSVG(w)}</div><a href="products.html#${w.id}">See more of this watch</a>` },
+      { label: "", cell: w => `<div class="pic">${watchPic(w)}</div><a href="products.html#${w.id}">See more of this watch</a>` },
       { label: "Price", cell: w => `<span class="price">${money(w.price)}</span>`, best: { value: w => w.price, low: true, note: "Lowest price" } },
       { label: "Focus", cell: w => `<span class="focus-tag">${w.focus}</span>` },
       { label: "Model type", cell: w => w.base ? "Base model" : `${w.model} variation` },

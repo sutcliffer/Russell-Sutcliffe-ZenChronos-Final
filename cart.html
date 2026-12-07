@@ -25,7 +25,7 @@
   <script>
     // Look up the product behind a cart line, whatever kind it is
     function info(item) {
-      if (item.kind === "watch") { const w = findWatch(item.id); return { name: "ZenChronos " + w.name, sub: item.option === "Standard" ? "Base model" : item.option + " strap", price: w.price, thumb: watchSVG(w) }; }
+      if (item.kind === "watch") { const w = findWatch(item.id); return { name: "ZenChronos " + w.name, sub: item.option === "Standard" ? "Base model" : item.option + " strap", price: w.price, thumb: watchPic(w) }; }
       if (item.kind === "plan") { const p = PLANS.find(x => x.id === item.id); return { name: p.name + " plan", sub: "Billed monthly, starts when your watch arrives", price: p.price, monthly: true, thumb: "∞" }; }
       const a = ACCESSORIES.find(x => x.id === item.id);
       return { name: a.name, sub: a.priceLabel ? "From " + money(a.price) : "Fits " + a.fits, price: a.price, thumb: "+" };

@@ -202,7 +202,7 @@ p { margin: 0 0 1em; }
 .cat-head { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; margin-bottom: 24px; flex-wrap: wrap; }
 .product { display: flex; flex-direction: column; padding: 0; overflow: hidden; scroll-margin-top: 90px; }
 .product:target { outline: 3px solid var(--black); outline-offset: 3px; }
-.product .pic { background: radial-gradient(circle at 50% 50%, rgba(240,224,150,.35), transparent 62%), var(--black); height: 230px; display: grid; place-items: center; padding: 18px; }
+.product .pic { background: radial-gradient(circle at 50% 50%, rgba(240,224,150,.35), transparent 62%), var(--black); height: 260px; display: grid; place-items: center; padding: 18px; }
 .product .pic svg { height: 100%; width: auto; }
 .product .body { padding: 20px 22px 22px; display: flex; flex-direction: column; flex: 1; }
 .product .tag { align-self: flex-start; }
@@ -351,6 +351,13 @@ details > div { padding: 0 20px 16px; color: var(--muted-dark); }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 160%); background: var(--black); color: var(--cream); border: 2px solid var(--yellow); padding: 12px 20px; border-radius: 12px; font-size: .92rem; box-shadow: 0 10px 30px rgba(0,0,0,.35); transition: transform .25s; z-index: 200; }
 .toast.show { transform: translate(-50%, 0); }
 .toast a { color: var(--yellow); margin-left: 8px; font-weight: 700; }
+
+/* ---------- Real watch photos ----------
+   The photos have pure black backgrounds, so their boxes go pure black too
+   and the photo fills the box edge to edge. */
+.watch-photo { width: 100%; height: 100%; object-fit: contain; }
+.pic:has(.watch-photo), .mini:has(.watch-photo), .thumb:has(.watch-photo) { background: #000 !important; padding: 0 !important; display: block; overflow: hidden; }
+.mini:has(.watch-photo) { height: 58px; }
 
 /* ---------- Narrow screens: stack into one column ---------- */
 @media (max-width: 860px) {
