@@ -62,7 +62,7 @@ const WATCHES = [
     connectivity: "Cellular 4G LTE",
     features: ["AI-driven personal assistant", "Built-in smart home control hub", "Calls without your phone"],
     review: null, rating: null,
-    look: { shape: "square", caseColor: "#c9c4b6", strapColor: "#1b1b1b", accent: "#f2c94c" }
+    look: { shape: "slim", caseColor: "#c9c4b6", strapColor: "#1b1b1b", accent: "#f2c94c" }
   },
 
   /* ---- Variations ---- */
@@ -155,7 +155,7 @@ const WATCHES = [
     features: ["AI-driven personal assistant", "Built-in smart home control hub", "Calls without your phone"],
     review: { rating: 5, title: "The ultimate luxury smartwatch!", text: "The sapphire glass and ceramic finish scream luxury. And the features? Top of the line." },
     rating: 4.3,
-    look: { shape: "square", caseColor: "#ece7dc", strapColor: "#c8a86a", accent: "#e7c98b" }
+    look: { shape: "slim", caseColor: "#ece7dc", strapColor: "#c8a86a", accent: "#e7c98b" }
   },
   {
     id: "infinity-stealth",
@@ -173,7 +173,7 @@ const WATCHES = [
     features: ["AI-driven personal assistant", "Built-in smart home control hub", "Calls without your phone"],
     review: { rating: 5, title: "Sleek, powerful, and perfect for my tech-heavy life.", text: "I love the matte black design. It's understated but powerful, and it runs my smart home." },
     rating: 4.0,
-    look: { shape: "square", caseColor: "#232427", strapColor: "#55575b", accent: "#7fd1c0" }
+    look: { shape: "slim", caseColor: "#232427", strapColor: "#55575b", accent: "#7fd1c0" }
   }
 ];
 

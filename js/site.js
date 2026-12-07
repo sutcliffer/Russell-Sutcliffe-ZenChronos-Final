@@ -115,7 +115,7 @@ function toast(message) {
 /* ---------- 3. Watch pictures ----------
    Draws a watch as SVG using the colors in data.js. Three shapes match the
    three product lines: Element = classic round, Pulse = rugged round with
-   a chunky bezel, Infinity = bezel-less rounded square.
+   a chunky bezel, Infinity = round with a very thin bezel.
    Gradients give the case a metal shine and the glass a reflection.
    { bleed: true } makes the straps extra long so they run off the edges
    (used for the big hero watch). */
@@ -127,11 +127,12 @@ function watchSVG(watch, { time = "10:08", bleed = false } = {}) {
   const edge = isDark(caseColor) ? "#000" : "#6d6a62";
   let body = "", screen = "";
 
-  if (shape === "square") {
+  if (shape === "slim") {
+    // Infinity: round, with a very thin bezel (the data calls it "bezel-less")
     body = `
-      <rect x="152" y="112" width="9" height="26" rx="4" fill="${metal}" stroke="${edge}"/>
-      <rect x="44" y="70" width="112" height="128" rx="34" fill="${metal}" stroke="${edge}" stroke-width="1.2"/>`;
-    screen = `<rect x="52" y="78" width="96" height="112" rx="27"/>`;
+      <rect x="157" y="121" width="11" height="26" rx="4" fill="${metal}" stroke="${edge}"/>
+      <circle cx="100" cy="134" r="61" fill="${metal}" stroke="${edge}" stroke-width="1.2"/>`;
+    screen = `<circle cx="100" cy="134" r="56"/>`;
   } else if (shape === "rugged") {
     body = [[41, 102], [149, 102], [41, 146], [149, 146]]
       .map(([x, y]) => `<rect x="${x}" y="${y}" width="10" height="20" rx="3" fill="${metal}" stroke="${edge}"/>`).join("") + `
