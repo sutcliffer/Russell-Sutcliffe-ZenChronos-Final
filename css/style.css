@@ -395,6 +395,7 @@ body.dark .card { background: var(--yellow); color: var(--black); border: none; 
 /* watch photos merge into the page: no border, no rounded top, same black */
 body.dark .product { background: transparent; border-radius: 0; overflow: visible; }
 body.dark .product .pic { background: #000 !important; border-radius: 0; }
+body.dark .product:target { outline: none; }
 body.dark .product .body { background: var(--yellow); border-radius: var(--radius); }
 body.dark .card .muted,
 body.dark .highlights,
